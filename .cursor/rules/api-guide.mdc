@@ -1,0 +1,114 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# API 開發指南
+
+## API 定義
+
+API 定義文件位於 [api/proto/](mdc:api/proto) 目錄下,使用 Protocol Buffers 格式。
+
+### 生成 API 代碼
+
+```bash
+# 安裝 protoc 插件
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
+
+# 生成代碼
+protoc --go_out=. --go_opt=paths=source_relative \
+    --go-grpc_out=. --go-grpc_opt=paths=source_relative \
+    --grpc-gateway_out=. --grpc-gateway_opt=paths=source_relative \
+    api/proto/*.proto
+```
+
+## API 實現
+
+### 1. gRPC 服務
+- 服務定義: [api/proto/](mdc:api/proto)
+- 服務實現: [internal/service/](mdc:internal/service)
+- 處理器: [internal/handler/](mdc:internal/handler)
+
+### 2. RESTful API
+- 路由定義: [internal/api/routes/](mdc:internal/api/routes)
+- 處理器: [internal/api/handler/](mdc:internal/api/handler)
+- 中間件: [internal/middleware/](mdc:internal/middleware)
+
+## API 文檔
+
+### 1. Swagger 文檔
+- 自動生成 API 文檔
+- 訪問路徑: `/swagger/*any`
+- 配置: [internal/server/](mdc:internal/server)
+
+### 2. gRPC 文檔
+- 使用 protoc-gen-doc 生成
+- 包含服務定義和消息格式
+- 提供示例代碼
+
+## 最佳實踐
+
+### 1. API 設計原則
+- 遵循 RESTful 原則
+- 使用標準 HTTP 方法
+- 提供清晰的錯誤信息
+- 使用適當的 HTTP 狀態碼
+- 實現版本控制
+- 支持分頁和過濾
+
+### 2. 安全性
+- 實現認證授權
+- 使用 HTTPS
+- 防止 CSRF 攻擊
+- 實現速率限制
+- 驗證輸入數據
+- 加密敏感數據
+
+### 3. 性能優化
+- 實現緩存策略
+- 使用分頁
+- 優化響應時間
+- 實現數據壓縮
+- 使用異步處理
+- 實現超時控制
+
+### 4. 錯誤處理
+- 使用統一的錯誤格式
+- 提供詳細的錯誤信息
+- 實現錯誤日誌
+- 處理超時錯誤
+- 實現重試機制
+- 提供錯誤追蹤
+
+### 5. 監控和日誌
+- 記錄請求日誌
+- 監控響應時間
+- 追蹤錯誤率
+- 記錄資源使用
+- 實現健康檢查
+- 提供性能指標
+
+## 開發流程
+
+1. 定義 API 接口
+   - 編寫 Protocol Buffers 定義
+   - 生成 API 代碼
+   - 更新 Swagger 文檔
+
+2. 實現業務邏輯
+   - 編寫服務實現
+   - 實現數據訪問
+   - 添加單元測試
+
+3. 添加中間件
+   - 實現認證授權
+   - 添加日誌記錄
+   - 實現監控指標
+
+4. 測試和部署
+   - 運行單元測試
+   - 進行集成測試
+   - 部署到測試環境
+   - 進行性能測試

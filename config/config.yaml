@@ -1,0 +1,60 @@
+service:
+  name: "pigeon"
+  http_port: "8888"
+  grpc_port: "8081"
+  env: "dev" # dev, test, prod
+
+log:
+  level: "info"
+
+database:
+  default:
+    host: "localhost"
+    port: 3307
+    user: "root"
+    password: "root"
+    database: "pigeon"
+    charset: "utf8mb4"
+    collation: "utf8mb4_unicode_ci"
+    max_idle_conns: 10
+    max_open_conns: 100
+    conn_max_lifetime: 3600s
+    conn_max_idletime: 1800s
+  read:
+    host: "localhost"
+    port: 3307
+    user: "root"
+    password: "root"
+    database: "pigeon"
+    charset: "utf8mb4"
+    collation: "utf8mb4_unicode_ci"
+    max_idle_conns: 10
+    max_open_conns: 100
+    conn_max_lifetime: 3600s
+    conn_max_idletime: 1800s
+
+redis:
+  default:
+    host: "localhost"
+    port: 6380
+    password: ""
+    db: 0
+  cache:
+    host: "localhost"
+    port: 6380
+    password: ""
+
+grpc:
+  federer:
+    host: "localhost"
+    port: 8082
+
+http_client:
+  telegram:
+    host: "api.telegram.org/"
+    ip: "api.telegram.org/"
+    https: false
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true

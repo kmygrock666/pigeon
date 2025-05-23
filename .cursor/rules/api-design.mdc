@@ -1,0 +1,107 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# API 設計指南
+
+本專案的 API 定義位於 [api/proto/user.proto](mdc:api/proto/user.proto) 和 [api/swagger/swagger.yaml](mdc:api/swagger/swagger.yaml)。
+
+## RESTful API
+
+### 設計原則
+- 遵循 RESTful 設計原則
+- 使用適當的 HTTP 方法
+- 實作 API 版本控制
+- 提供清晰的 API 文檔
+- 實作 API 限流
+
+### HTTP 方法使用
+- GET: 獲取資源
+- POST: 創建資源
+- PUT: 更新資源
+- DELETE: 刪除資源
+- PATCH: 部分更新資源
+
+### 狀態碼使用
+- 2xx: 成功
+- 3xx: 重定向
+- 4xx: 客戶端錯誤
+- 5xx: 服務器錯誤
+
+### 響應格式
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {}
+}
+```
+
+## gRPC API
+
+### 設計原則
+- 使用 Protocol Buffers 定義服務
+- 實作服務註冊和發現
+- 處理 gRPC 錯誤
+- 實作 gRPC 中間件
+- 優化 gRPC 性能
+
+### 服務定義
+```protobuf
+syntax = "proto3";
+
+package api.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "pigeon/api/v1;v1";
+
+service UserService {
+  rpc GetUser(GetUserRequest) returns (User) {
+    option (google.api.http) = {
+      get: "/api/v1/users/{id}"
+    };
+  }
+}
+```
+
+### 錯誤處理
+- 使用 gRPC 狀態碼
+- 提供詳細的錯誤信息
+- 實作錯誤重試機制
+- 處理超時和重試
+
+### 性能優化
+- 使用流式處理
+- 實作連接池
+- 優化消息大小
+- 使用壓縮
+
+## API 文檔
+
+### Swagger 文檔
+- 使用 Swagger 生成文檔
+- 提供詳細的 API 說明
+- 包含請求/響應示例
+- 說明錯誤碼含義
+
+### gRPC 文檔
+- 使用 protoc-gen-doc 生成文檔
+- 提供服務說明
+- 包含消息定義
+- 說明錯誤處理
+
+## 安全性
+
+### 認證授權
+- 實作 JWT 認證
+- 使用 OAuth2 授權
+- 實作 RBAC 權限控制
+- 管理 API 密鑰
+
+### 數據安全
+- 使用 HTTPS
+- 實作數據加密
+- 防範 SQL 注入
+- 防範 XSS 攻擊

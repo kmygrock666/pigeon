@@ -1,0 +1,1015 @@
+syntax = "proto3";  // 定義要使用的 protocol buffer 版本
+
+package federer;  // for name space
+option go_package = "./federer";  // generated code 的 full Go import path
+
+//Request
+message EmptyRequest {}
+
+message Response {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+}
+
+message Collect {
+    int32 series = 1;//系列 支付方式
+    double amount = 2;//金額
+    string PayName = 3;//付款人姓名
+    string PayAccount = 4;//付款人帳號、卡號
+    int32 PayBankId = 5;//付款人銀行
+    string PayBankBranch = 6;//付款人銀行分行
+    string remark = 7;//備註
+    string city = 8;//城市
+    string province = 9;//省份
+}
+
+message Pay {
+    double amount = 1;//金額
+    string ColName = 2;//收款人姓名
+    string ColAccount = 3;//收款人帳號、卡號
+    int32 ColBankId = 4;//收款人銀行
+    string ColBankBranch = 5;//收款人銀行分行
+    int32 series = 6;//系列 支付方式
+    string remark = 7;//備註
+    string city = 8;//城市
+    string province = 9;//省份
+}
+
+message PayByMer {
+    double amount = 1;//金額
+    string ColName = 2;//收款人姓名
+    string ColAccount = 3;//收款人帳號、卡號
+    int32 ColBankId = 4;//收款人銀行
+    string ColBankBranch = 5;//收款人銀行分行
+    int32 series = 6;//系列 支付方式
+    string remark = 7;//備註
+    string city = 8;//城市
+    string province = 9;//省份
+    double fee = 10;//手續費
+}
+
+message JoinQueue {
+   optional double SetMin = 1;//設定最小值
+   optional double SetMax = 2;//設定最大值
+}
+
+message Id {
+    int32 Id = 1;
+}
+
+//餘額轉移用
+message bfItem{
+    string Account = 1;
+    double Amount = 2;
+}
+
+message bfItemByBee{
+    string Account = 1;
+    double Amount = 2;
+    string code = 3;
+    int32 actionCode = 4;
+}
+
+message bfItemByOpeItem{
+    optional int32 OrderRole = 1;
+    optional string OrderAccount = 2;
+    double Amount = 3;
+    optional int32 OrderTakeRole = 4;
+    optional string OrderTakeAccount = 5;
+    string remark = 6;
+}
+
+message bfItemByOpe{
+    repeated bfItemByOpeItem list = 1;
+}
+
+message QueueType {
+    int32 QueueType = 1;
+}
+
+message BeeGetCashParams{
+    int32 bcid = 1;
+    double amount = 2;
+    string code = 3;
+    int32 actionCode = 4;
+}
+
+message CheckOrderParams {
+    string orderId = 1;//系統訂單號
+    optional string beeAccount = 2;//蜜蜂帳號
+    int32 result = 3;//審核結果 1:通過 2:不通過
+}
+
+message OrderId {
+    string orderId = 1;//系統訂單號
+}
+
+message CheckOrderGoldAndOtherValue {
+    string orderId = 1;//系統訂單號
+    string value = 2;//姓名
+    double amount = 3;//金額
+}
+
+message NameListByOrder {
+    repeated string nameList = 1;//姓名
+    int32 CheckType = 2;//驗證類型 1:姓名 2:金額
+}
+
+message OrderCertificate {
+    string orderId = 1;// 系統訂單號
+    optional string certPath_1 = 2;// 憑證路徑1 
+    optional string certPath_2 = 3;// 憑證路徑2
+    optional string certPath_3 = 4;// 憑證路徑3
+    optional string certPath_4 = 5;// 憑證路徑4
+    optional int32 bcId = 6;// 銀行卡ID 代付用
+}
+
+message ExaminedOrderParams{
+    string orderId = 1;//系統訂單號
+    int32 result = 2;//訂單結果 1:成功 2:失敗
+}
+
+message AdjustmentLedger{
+    int32 role = 1;//目標角色 
+    string account = 2;//目標帳號
+    int32 type = 3;//調整類型 1:補入 2:提出
+    int32 subType = 4;//調整子類型 1:餘額 2:佣金
+    double amount = 5;//調整金額
+    string remark = 6;//備註
+}
+
+message AdjustmentLedgerList {
+    repeated AdjustmentLedger list = 1;
+}
+
+//利潤出款by系統商
+message PayByProfit {
+    int32 type = 1;// 1:利潤出款 2:蜜蜂買分
+    double amount = 2;//金額
+    string ColName = 3;//收款人姓名
+    string ColAccount = 4;//收款人帳號、卡號
+    int32 ColBankId = 5;//收款人銀行
+    string ColBankBranch = 6;//收款人銀行分行
+    int32 series = 7;//系列 支付方式
+    string remark = 8;//備註
+    optional string targetBeeAccount = 9;//目標蜜蜂帳號
+}
+
+//修改訂單主要訂單金額
+message EditOrderParams {
+    string OrderId = 1;//系統訂單號
+    optional double OrderGold =2;//訂單金額
+}
+
+//上傳憑證、刪除憑證參數
+message OrderCerfParams {
+    string OrderId = 1;//系統訂單號
+    optional string certPath_1 = 2;// 憑證路徑1 
+    optional string certPath_2 = 3;// 憑證路徑2
+    optional string certPath_3 = 4;// 憑證路徑3
+    optional string certPath_4 = 5;// 憑證路徑4
+}
+
+//補入訂單
+message SupplementaryOrderParams {
+    optional string OrderId = 1;//系統訂單號
+    optional int32 series = 2;//系列 支付方式
+    double amount = 3;//金額
+    optional string PayName = 4;//付款人姓名
+    optional string PayAccount = 5;//付款人帳號、卡號
+    optional int32 PayBankId = 6;//付款人銀行
+    optional string PayBankBranch = 7;//付款人銀行分行
+    optional string remark = 8;//備註
+    optional string MerchantAccount = 9;//商戶帳號
+    optional string BeeAccount = 10;//商戶名稱
+}
+
+//提出訂單
+message ProposeOrderParams {
+    string OrderId = 1;//系統訂單號
+    double amount = 2;//金額
+    optional string remark = 3;//備註
+}
+
+message InfoData {
+    string Account = 1;//帳號
+    double Balance = 2;//餘額
+    double InProfit = 3;//進貨利潤
+    double OutProfit = 4;//出貨利潤
+    double OrderGolding = 5;//進行中
+    double Deposit = 6;//保證金
+    int32 TodayOrder = 7;//今日接單
+    double TodayBalance = 8;//今日流水
+    double SuccessOrder = 9;//接單成功率
+    bool InStatus = 10;//進貨狀態
+    bool OutStatus = 11;//出貨狀態
+    bool RangeSwitch = 12;//範圍開關
+}
+
+message MerchantBalanceInfo {
+    string account = 1;
+    double amount = 2;
+    double fronzenAmount = 3;
+    string signedMsg = 4;
+    int32 submitTime = 5;
+}
+
+message MerchantBalanceQuery {
+    int32 code = 1;
+    string msg = 2;
+    MerchantBalanceInfo data = 3;
+}
+
+message MerchantBalanceQueryRequest {
+    string account = 1;
+    string signedMsg = 2;
+}
+
+message OrderInfoRequest {
+    string account = 1;
+    string storeOrderCode = 2;
+    string signedMsg = 3;
+}
+
+message MerchantOrderInfo {
+    string account = 1;//商戶號
+    double amount = 2;//原始訂單金額
+    double newAmount = 3;//修改訂單金額
+    double fee = 4;//手續費
+    int32 series = 5;//系列 支付方式
+    string status = 6;//訂單狀態
+    int32 type = 7;//訂單類型 1:代收 2:代付
+    string storeOrderCode = 8;//商戶訂單號
+    string SystemOrderId = 9;//系統訂單號
+    string signedMsg = 10; //簽名驗證用
+    int32 submitTime = 11;//提交時間
+}
+
+message MerchantOrderDate {
+    int32 code = 1;
+    string msg = 2;
+    MerchantOrderInfo data = 3;
+}
+
+message ApiCollect {
+    string account = 1;//商戶號
+    string storeOrderCode = 2;//商戶訂單號
+    double Amount = 3;//金額
+    string PayName = 4;//付款人姓名
+    int32 Series = 5;//系列 支付方式
+    string UserIp = 6;//用戶IP
+    string Remark = 7;//備註
+    string StoreUrl = 8;//商戶回調地址
+    int32 submitTime = 9;//提交時間
+    string SignedMsg = 10;//簽名
+    string City = 11;//城市
+    string Province = 12;//省份
+}
+
+message ApiCollectInfo {
+string SystemOrderId = 1;//系統訂單號
+double amount = 2;//原始訂單金額
+string account = 3;//商戶號
+int32 series = 4;//系列 支付方式
+string bankName = 5;//銀行代碼
+string subBank = 6;//銀行分行
+string CollectAccount = 7;//銀行帳號
+string CollectName = 8;//收款人姓名
+string Url = 9;//跳轉地址
+}
+
+message ApiPayInfo {
+    string SystemOrderId = 1;//系統訂單號
+    double amount = 2;//原始訂單金額
+    string account = 3;//商戶號
+    int32 series = 4;//系列 支付方式
+}
+
+message ApiCollectResponse {
+    int32 code = 1;
+    string msg = 2;
+    ApiCollectInfo data = 3;
+}
+
+message ApiPayResponse {
+    int32 code = 1;
+    string msg = 2;
+    ApiPayInfo data = 3;
+}
+
+message ApiPay {
+    string account = 1;//商戶號
+    string storeOrderCode = 2;//商戶訂單號
+    double Amount = 3;//金額
+    string ColName = 4;//收款人姓名
+    string ColAccount = 5;//收款人帳號、卡號
+    int32 ColBankId = 6;//收款人銀行 需使用代號
+    string ColBankBranch = 7;//收款人銀行分行
+    string Remark = 8;//備註
+    int32 Series = 9;//系列 支付方式
+    string UserIp = 10;//用戶IP
+    string StoreUrl = 11;//商戶回調地址
+    int32 submitTime = 12;//提交時間
+    string SignedMsg = 13;//簽名
+    string City = 14;//城市
+    string Province = 15;//省份
+}
+
+message Key {
+    string key = 1;
+}
+
+message OrderInfo {
+    string SystemOrderId = 1;//系統訂單號
+    string bankAccount = 2;//銀行帳號(QRCode)
+    string bankName = 3;//銀行名稱
+    string bankBranch = 4;//銀行分行
+    string ColName = 5;//收款人姓名
+    double amount = 6;//金額
+    int32 series = 7;//系列 支付方式
+    string orderMark = 8;//訂單附言
+    int32 OverTime = 9;//訂單超時時間
+}
+
+message OrderInfoData {
+    int32 code = 1;
+    string msg = 2;
+    OrderInfo data = 3;
+}
+
+message BankCardByBee {
+    int32 id = 1;
+    string name = 2;
+    int32 bkId = 3;
+    string subBank = 4;
+    string number = 5;
+    string remark = 6;
+    int32 colStatus = 7;//代收狀態
+    int32 createTime = 8;
+    bool priority = 9;//是否優先
+    double maxLimit = 10;//最大限額
+    int32 runCount = 11;//出貨次數
+    int32 runLastTime = 12;//上次出貨時間
+    int32 pid = 13;//渠道ID
+    int32 series = 14;//渠道系列
+    int32 type = 15;//渠道類型
+    int32 paymentName = 16;//渠道名稱
+    int32 payStatus = 17;//代付狀態
+    double finishAmount = 18;//已完成金額
+    double runningAmount = 19;//進行中金額
+    double remainAmount = 20;//剩餘金額
+}
+
+message BeeLimitationInfo {
+    double feeRate = 1;//手續費率
+    int32 minAmount = 2;//最小金額
+    int32 maxAmount = 3;//最大金額
+    repeated BankCardByBee bankCard = 4;
+    double ColFeeRate = 5;//已代收手續費率
+    double UnColFeeRate = 6;//未代收手續費率
+    int32 stopTime = 7;//停止接單時間
+}
+
+message BeeLimitation {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    BeeLimitationInfo data = 4;
+}
+
+message ApplyCollectResponse {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    ApplyCollectResponseItem data = 4;
+}
+
+message ApplyPayResponse {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    ApplyPayResponseItem data = 4;
+}
+
+message ApplyPayResponseItem {
+    double fee = 1;
+}
+
+message ApplyCollectResponseItem {
+    string url = 1;
+}
+
+message FreezeMoneyParams {
+    string Uuid = 1;//凍結帳號uuid
+    int32 Role = 2;//角色 (商戶/蜜蜂/代理)
+    int32 HallId = 3;//系統商ID
+    double Money = 4;//凍結資金
+    int32 Type = 5;//凍結還是解凍 1:凍結 2:解凍
+    int32 LockTime = 6;//凍結時間
+    string Remark = 7;//備註
+}
+message BeeBankColCardList {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    BeeBankColCardItem data = 4;
+}
+
+message BeeBankColCardItem {
+     int32 colCountLimit = 1;//代收次數限制
+     repeated BankCardByBee BankCard = 2;
+}
+
+message GetColQueueListSerach {
+    optional string Account = 1;//查詢帳號
+    optional int32 poolCardId = 2;//查詢卡池ID
+    message range {
+        optional int32 min = 1;//最小值
+        optional int32 max = 2;//最大值
+    }
+    optional range amount = 3;//查詢金額
+    optional int32 series = 4;//查詢渠道
+    int32 page = 5;//頁數
+    int32 limit = 6;//筆數
+}
+
+message GetPayQueueListSerach {
+    optional string Account = 1;//查詢帳號
+    int32 page = 2;//頁數
+    int32 limit = 3;//筆數
+}
+
+message ColQueueList {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    message ColItem{
+        map<int32,ColQueueItem> Item = 1;
+        int32 total = 2;
+        map<int32,int32> count = 3;//金額區間
+        double BeeTotalBalance = 4;//蜜蜂總餘額
+        double SystemTotalBalance = 5;//系統總計餘額
+    }
+    ColItem data = 4;
+}
+
+message ColQueueItem {
+    int32 Id = 1;//排隊ID
+    string MainBeeAccount = 2;//蜜蜂帳號
+    string BeeAccount = 3;//蜜蜂帳號
+    double Balance = 4;//蜜蜂餘額
+    int32 LastTime = 5;//最後時間
+    string paymentName = 6;//渠道名稱
+}
+
+message PayQueueList {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    message PayItem{
+        map<int32,PayQueueItem>  Item = 1;
+        int32 total = 2;
+        double SetMin = 3;//設定最小值
+        double SetMax = 4;//設定最大值
+        map<int32,int32> count = 5;//金額區間
+    }
+    PayItem data = 4;
+}
+
+message PayQueueItem {
+    int32 Id = 1;//排隊ID
+    string MainBeeAccount = 2;//蜜蜂帳號
+    string BeeAccount = 3;//蜜蜂帳號
+    double MaxAmount = 4;//最大金額
+    double MinAmount = 5;//最小金額
+    int32 LastTime = 6;//最後時間
+}
+
+message GetQueueMaxCountSerach {
+    int32 SerachType = 1;//查詢類型 1:代收 2:代付
+    double amount = 2;//金額
+}
+
+message GetQueueMaxCountResponse {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    message GetQueueMaxCountItem {
+        int32 maxCount = 1;//最大筆數
+    }
+    GetQueueMaxCountItem data = 4;
+}
+
+message UpdateQueueBankCardParams {
+    int32 bcId = 1;//銀行卡ID
+    optional double maxLimit = 2;//最大限額
+    optional bool priority = 3;//是否優先
+    string Uuid = 4;//帳號uuid
+    optional bool closeStatus  = 5;//是否關閉
+}
+
+message CloseQueueParams {
+    string Uuid = 1;//帳號uuid
+    int32 HallId = 2;//系統商ID
+}
+
+message ActivityParams {
+    int32 activityId = 1;//活動ID
+}
+
+message Uuids {
+    repeated string Uuid = 1;//帳號uuid
+}
+
+message CheckReturn {
+    bool status = 1;//狀態
+}
+
+message SuccessRateResponse {
+    map<string,double> successRate = 1;//成功率
+    double argSuccessRate = 2;//總成功率
+}
+
+// 查詢蜜蜂 代收總額 代付總額 代收筆數 代付筆數 今日成功率 
+message BeeStatistics {
+ message BeeStatisticsItem {
+    double ColAmount = 1;//代收總額
+    double PayAmount = 2;//代付總額
+    int32 ColCount = 3;//代收筆數
+    int32 PayCount = 4;//代付筆數
+ }
+    map<string,BeeStatisticsItem> data = 1;
+    double todaySuccessRate = 2;//今日成功率
+}
+
+// 等待收款總額 出款鎖定總額 待結算活動獎勵 待結算收款佣金 待結算出款佣金
+message BeeListInfoData {
+    message BeeListInfoItem {
+        double WaitColAmount = 1;//等待收款總額
+        double LockPayAmount = 2;//出款鎖定總額
+        double WaitActivityAmount = 3;//待結算活動獎勵
+        double WaitColCommission = 4;//待結算收款佣金
+        double WaitPayCommission = 5;//待結算出款佣金
+    }
+    map<string,BeeListInfoItem> data = 1;
+}
+
+// 可用餘額 本月利潤 昨日利潤 今日尚未結算利潤
+message AgentIndex {
+    message AgentIndexItem {
+        double availableBalance = 1;//可用餘額
+        double thisMonthProfit = 2;//本月利潤
+        double yesterdayProfit = 3;//昨日利潤
+        double todayUnsettledProfit = 4;//今日尚未結算利潤
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    AgentIndexItem data = 4;
+}
+
+message MerchantIndex {
+    message MerchantIndexItem {
+        double collectTotalAmount = 1;//總代收金額
+        double payTotalAmount = 2;//總代付金額
+        double collectTotalFee = 4;//代收手續費
+        double collectExtraGoldFee = 5;//代收額外手續費
+        double collectExtraTimeFee = 6;//代收額外時間手續費
+        double payTotalFee = 7;//代付手續費
+        double payExtraFee = 8;//代付額外手續費
+        double payProcessingAmount = 9;//代付處理中金額
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    MerchantIndexItem data = 4;
+}
+//銀行卡IDs
+message BankCardIds {
+    string Uuid = 1;//帳號uuid
+    repeated int32 Id = 2;//銀行卡IDs
+    int32 CardType = 3;//卡池類型
+}
+
+message BankCardId {
+    string Uuid = 1;//帳號uuid
+    int32 Id = 2;//銀行卡ID
+}
+
+// 取得今日成功率 今日交易額
+message BankCardStatisticsInfo {
+    message BankCardStatisticsItem {
+        double successRate = 1;//成功率
+        double amount = 2;//交易額
+        int32 lastTime = 3;//最後出貨時間
+        int32 SuccessCount = 4;//成功筆數
+        int32 FailCount = 5;//失敗筆數
+    }
+    map<int32,BankCardStatisticsItem> data = 1;
+}
+
+// 取得最後出貨時間 出貨總次數
+message GetBankCardRunCountAndLastTimeResponse {
+    message GetBankCardRunCountAndLastTimeItem {
+        int32 lastTime = 1;//最後出貨時間
+        int32 runCount = 2;//出貨總次數
+    }
+    GetBankCardRunCountAndLastTimeItem data = 1;
+}
+
+// 取得代理待結算利潤列表
+message AgentUnsettledProfitList {
+    map<string, double> data = 1;
+}
+
+message CardPoolTodayAmountList {
+    map<int32,double> amount = 1;
+}
+
+message CardPoolIds {
+    repeated int32 Id = 1;//卡池IDs
+}
+
+message DateSerach {
+    optional int32 startTime = 1;//開始時間
+    optional int32 endTime = 2;//結束時間
+}
+
+message RefundParams {
+    string orderId = 1;//系統訂單號
+    string remark = 2;//備註
+}
+
+message UpdateQueueBalanceParams {
+    string Uuid = 1;//uuid
+    double Balance = 2;//餘額
+}
+
+message EditLevelParams {
+    message range {
+        double min = 1;//最小值
+        double max = 2;//最大值
+    }
+    map<int32,range> Params = 1;
+    int32 LevelId = 2;//層級ID
+    range PayRange = 3;//出款範圍
+}
+
+message GetActivityRewardListParams {
+    optional string ActivityOrderId = 1;//活動訂單號
+    optional string OrderId = 2;//訂單號
+    optional int32 startTime = 3;//開始時間
+    optional int32 endTime = 4;//結束時間
+    optional double minAmount = 5;//最小金額
+    optional double maxAmount = 6;//最大金額
+    optional string Account = 7;//帳號
+    int32 page = 8;//頁數
+    int32 limit = 9;//筆數
+}
+
+message GetActivityRewardListResponse {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    message GetActivityRewardListItem {
+        message ActivityRewardItem {
+            string activityOrderId = 1;//活動訂單號
+            string orderId = 2;//訂單號
+            string account = 3;//帳號
+            double rewardAmount = 4;//金額
+            double orderAmount = 5;//訂單金額
+            string activityName = 6;//活動名稱
+            int32 orderSuccessTime = 7;//訂單成功時間
+            string beeName = 8;//蜜蜂名稱
+        }
+        repeated ActivityRewardItem datas = 1;
+        double totalActivityRewardAmount = 2;
+        double totalOrderAmount = 3;
+        int32 totalCount = 4;
+    }
+    GetActivityRewardListItem result = 4;
+}
+
+message DeleteContinuePayOrderParams {
+    string payName = 1;//支付方式
+    string MainMerchantUuid = 2;//商戶uuid
+}
+
+message GetBeeDataReportParams {
+    int32 date = 1; // 2020-01-01
+    optional string account = 2;
+    int32 page = 3;
+    int32 limit = 4;
+}
+
+message BeeDataReportList {
+    message BeeDataReportItem {
+        string Account = 1;//帳號
+        //總代收金額
+        double TotalColAmount = 2;
+        //總代付金額
+        double TotalPayAmount = 3;
+        //總代收利潤
+        double TotalColProfit = 4;
+        //總代付利潤
+        double TotalPayProfit = 5;
+        //總代收筆數
+        int32 TotalColCount = 6;
+        //總代付筆數
+        int32 TotalPayCount = 7;
+        //下級反傭
+        double SubCommission = 8;
+        //活動獎勵
+        double ActivityReward = 9;
+        //工資獎勵
+        double SalaryReward = 10;
+        //總提出
+        double TotalWithdraw = 11;
+        //總補入
+        double TotalDeposit = 12;
+        //當日餘額
+        double Balance = 13;
+        //當日處理中餘額
+        double ProcessingBalance = 14;
+        //成功率
+        double SuccessRate = 15;
+    }
+    message BeeDataReport {
+        repeated BeeDataReportItem datas = 1;
+        int32 totalCount = 2;
+        double totalAllColAmount = 3;
+        double totalAllPayAmount = 4;
+        double totalAllColProfit = 5;
+        double totalAllPayProfit = 6;
+        int32 totalAllColCount = 7;
+        int32 totalAllPayCount = 8;
+        double totalSubCommission = 9;
+        double totalActivityReward = 10;
+        double totalSalaryReward = 11;
+        double totalAllWithdraw = 12;
+        double totalAllDeposit = 13;
+        double totalBalance = 14;
+        double totalProcessingBalance = 15;
+        double totalSuccessRate = 16;
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    BeeDataReport result = 4;
+}
+
+message GetAgentDataReportParams {
+    int32 startTime = 1; 
+    int32 endTime = 2; 
+    int32 page = 3;
+    int32 limit = 4;
+}
+
+message AgentDataReportList {
+    message AgentDataReportItem {
+        string Account = 1;//帳號
+        //總代收金額
+        double TotalColAmount = 2;
+        //總代付金額
+        double TotalPayAmount = 3;
+        //總代收利潤
+        double TotalProfit = 4;
+        //角色
+        int32 Role = 5;
+        //Uuid
+        string Uuid = 6;
+    }
+    message AgentDataReport {
+        repeated AgentDataReportItem datas = 1;
+        int32 totalCount = 2;
+        double totalAllColAmount = 3;
+        double totalAllPayAmount = 4;
+        double totalAllProfit = 5;
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    AgentDataReport result = 4;
+}
+
+message GetAgentDetailReportParams {
+    int32 startTime = 1;
+    int32 endTime = 2;
+    string uuid = 3;
+}
+
+message GetAgentDetailReportList {
+    message GetAgentDetailReportItem {
+        //總代收金額
+        double TotalColAmount = 1;
+        //總代付金額
+        double TotalPayAmount = 2;
+        //總代收利潤
+        double TotalProfit = 3;
+    }
+    message GetAgentDetailReport {
+        map<string,GetAgentDetailReportItem>  datas = 1;
+        double totalAllColAmount = 2;
+        double totalAllPayAmount = 3;
+        double totalAllProfit = 4;
+        string Account = 5;//帳號
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    GetAgentDetailReport result = 4;
+}
+
+message GetBeeReportParams {
+    int32 startTime = 1; 
+    int32 endTime = 2; 
+    int32 sortItem =3;
+    int32 sortType = 4;
+    optional string account = 5;
+    optional string name = 6;
+    int32 page = 7;
+    int32 limit = 8;
+}
+
+message BeeDteailReportItem {
+    map<string,BeePaymentDetail> paymentDetail = 1;//各渠道業績
+    double totalColAmount = 2;//總代收金額
+    double totalPayAmount = 3;//總代付金額
+    int32 totalColCount = 4;//總代收筆數
+    int32 totalPayCount = 5;//總代付筆數
+    double totalActivityReward = 6;//活動獎勵
+    double totalGetCase = 7;//提現金額
+    double totalReward = 8;//總獎勵
+}
+
+message BeePaymentDetail {
+    double totalAmount = 1;//總流水
+    int32 totalCount = 2;//接單數
+    int32 totalSuccessCount = 3;//成功數
+    double totalSuccessRate = 4;//成功金額
+}
+
+message GetBeeSingleReportList{
+    message GetBeeSingleReportItem {
+        string name = 1;//名稱
+        string account = 2;//帳號
+        string uuid = 3;//uuid
+        BeeDteailReportItem data = 4;
+        int32 totalCount = 5;
+    }
+    message GetBeeSingleReportResult {
+        repeated GetBeeSingleReportItem datas = 1;
+        GetBeeSingleReportItem totalItem = 2;
+        int32 totalCount = 3;
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    GetBeeSingleReportResult result = 4;
+}
+
+message BeeTeamReportList {
+    message BeeTeamReportItem {
+        string name = 1;//名稱
+        string account = 2;//帳號
+        string uuid = 3;//uuid
+        BeeDteailReportItem data = 4;
+    }
+    message BeeTeamTotal {
+        double totalColAmount = 1;//總代收金額
+        double totalPayAmount = 2;//總代付金額
+        double totalReward = 3;//總獎勵
+        BeeDteailReportItem totalItem = 4;
+        repeated BeeTeamReportItem datas = 5;
+        int32 totalCount = 6;
+        string account = 7;//帳號
+        string name = 8;//名稱
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    BeeTeamTotal result = 4;
+}
+
+message BeeSalaryReportList {
+    message BeeSalaryReportItem {
+        string account = 1;//帳號
+        string uuid = 2;//uuid
+        BeeDteailReportItem data = 3;
+        int32 downCount = 4;//下級人數
+        int32 colPersonCount = 5;//代收人數
+        double downTotalReward = 6;//下層總獎勵
+        string name = 7;//名稱
+    }
+    message BeeSalaryTotal {
+        double totalColAmount = 1;//總代收金額
+        double totalColPersonCount = 2;//總出貨人數
+        double totalReward = 3;//總獎勵
+        BeeDteailReportItem totalItem = 4;
+        repeated BeeSalaryReportItem datas = 5;
+        double salaryReward = 6;//工資獎勵
+        int32 totalCount = 7;
+        string account = 8;//帳號
+        string name = 9;//名稱
+    }
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    BeeSalaryTotal result = 4;
+}
+
+message ReportEventParams {
+    string date = 1;//日期 2020-01-01
+}
+
+service federerService {
+//蜜蜂前台
+   rpc JoinCollectQueue(JoinQueue) returns (Response) {} //蜜蜂加入代收佇列 
+   rpc JoinPayQueue(JoinQueue) returns (Response) {} //蜜蜂加入代付佇列 
+   rpc CloseAutoQueue(QueueType) returns (Response) {} //蜜蜂關閉自動接單 
+   rpc BalanceTfByBee(bfItemByBee) returns (Response) {} //蜜蜂餘額轉移 
+   rpc BeeGetCash(BeeGetCashParams) returns (Response) {} //蜜蜂提現 
+   rpc CheckGoldAndNameByOrder(CheckOrderGoldAndOtherValue) returns (Response) {} // 驗證訂單金額及姓名 
+   rpc GetOrderListNameByOrder(OrderId) returns (NameListByOrder) {} // 根據訂單號取得姓名列表 By代收單 
+   rpc SuccessOrder(OrderCertificate) returns (Response) {} //蜜蜂完成訂單(包含上傳憑證) 
+   rpc UnlockOrder(OrderCertificate) returns (Response) {} //解鎖資金(包含上傳憑證) 超時 使用 
+   rpc ReceivePayOrder(OrderId) returns (Response) {} //蜜蜂領取代付訂單(進貨) 
+   rpc GetInfoData(EmptyRequest) returns (InfoData) {} //取得UserInfo Data
+   rpc GetBeeLimitation(EmptyRequest) returns (BeeLimitation) {} //取得蜜蜂提款限制
+   rpc GetBeeBankColCard(EmptyRequest) returns (BeeBankColCardList) {} //取得蜜蜂代收銀行卡
+   rpc GetBeeSingleReport(GetBeeReportParams) returns (GetBeeSingleReportList) {} //取得蜜蜂個人業績報表
+   rpc GetBeeTeamReport(GetBeeReportParams) returns (BeeTeamReportList) {} //取得蜜蜂團隊報表
+   rpc GetBeeSalaryReport(GetBeeReportParams) returns (BeeSalaryReportList) {}//取得蜜蜂工資報表
+
+//商戶後台
+    rpc ApplyCollect(Collect) returns (ApplyCollectResponse) {} //申請代收 
+    rpc ApplyPay(PayByMer) returns (ApplyPayResponse) {} //申請代付 
+    rpc BalanceTfByMerchant(bfItem) returns (Response) {} //商戶餘額轉移 
+//代理商後台
+    rpc ApplyPayByAg(Pay) returns (Response) {} // 代理申請提現
+    rpc BalanceTfByAgent(bfItem) returns (Response) {} //代理餘額轉移 
+    rpc GetAgentDataReport(GetAgentDataReportParams) returns (AgentDataReportList) {} //取得代理報表
+    rpc GetAgentDetailReport(GetAgentDetailReportParams) returns (GetAgentDetailReportList) {} //取得代理報表詳細
+//運營員後台
+    rpc ProfitPay(PayByProfit) returns (Response) {} //利潤出款(包含蜜蜂買分)
+    rpc BalanceTf(bfItemByOpe) returns (Response) {} //系統商餘額轉移 
+    rpc ManualAdjustmentLedger(AdjustmentLedgerList) returns (Response) {} //新增人工補提 -> 手動調整帳務餘額  
+    rpc CheckOrder(CheckOrderParams) returns (Response) {} //審核訂單 只有蜜蜂、商戶、代理下發才需要審核 
+    rpc CutQueue(Id) returns (Response) {} //蜜蜂插隊
+    rpc ReceiveOrder(OrderId) returns (Response) {} //運營員領取訂單 
+    rpc ExaminedOrder(ExaminedOrderParams) returns (Response) {} //檢查訂單 ->改變訂單狀態 完成或者失敗 
+    rpc EditOrder(EditOrderParams) returns (Response) {} //修改訂單
+    rpc Refund(RefundParams) returns (Response) {} //退款 失敗才能退款 
+    rpc SupplementaryOrder(SupplementaryOrderParams) returns (Response) {} //新增補入訂單 代收 
+    rpc ProposeOrder(ProposeOrderParams) returns (Response) {} //新增提出訂單 
+    rpc EditOrderCertificate(OrderCerfParams) returns (Response) {} //更新憑證 不管新上傳或者刪除憑證都會使用此方法
+    rpc GetColQueueList(GetColQueueListSerach) returns (ColQueueList) {} //取得代收佇列列表
+    rpc GetPayQueueList(GetPayQueueListSerach) returns (PayQueueList) {} //取得代付佇列列表
+    rpc GetQueueMaxCount(GetQueueMaxCountSerach) returns (GetQueueMaxCountResponse) {} //取得最大筆數
+    rpc ReSendOrderNotice(OrderId) returns (Response) {} //重送訂單通知
+    rpc GetBeeDataReport(GetBeeDataReportParams) returns (BeeDataReportList) {} //取得蜜蜂個別報表
+
+//娛樂城Api
+    rpc GetMerchantBalance(MerchantBalanceQueryRequest) returns (MerchantBalanceQuery) {} //娛樂城查詢商戶餘額
+    rpc CreateCollectOrder(ApiCollect) returns (ApiCollectResponse) {} //娛樂城發起代收Api單
+    rpc CreatePayOrder(ApiPay) returns (ApiPayResponse) {} //娛樂城發起代付Api單 
+    rpc GetOrderInfo(OrderInfoRequest) returns (MerchantOrderDate) {} //娛樂城查詢訂單狀態
+//收銀台
+    //顯示付款資料
+    rpc GetColOrderBykey(Key) returns (OrderInfoData) {} //收銀台回傳訂單資訊 
+
+//排程呼叫
+    rpc PayProfut(EmptyRequest) returns (Response) {} //獎勵發放排程
+    rpc PayDirect(EmptyRequest) returns (Response) {} //直屬工資發放排程 會同時檢查跟寫入
+    rpc PayActivity(EmptyRequest) returns (Response) {} //活動獎勵發放排程
+    rpc PayOrderCash(OrderId) returns (Response) {} //蜜蜂代付凍結加款
+    rpc OrderOverTime(OrderId) returns (Response) {} //超時訂單改變狀態
+    rpc ActivityRunTotalStatistics(ActivityParams) returns (Response) {} //活動統計排程
+    rpc CheckQueue(EmptyRequest) returns (Response) {} //檢查排隊資訊
+    rpc ReportEvent(ReportEventParams) returns (Response) {} //報表排程
+    
+
+//凍結資金寫表
+    rpc FreezeMoney(FreezeMoneyParams) returns (Response) {} //凍結資金
+    rpc CloseQueueByBack(CloseQueueParams) returns (Response) {} //刪除排隊資訊
+    rpc UpdateQueueBalance(UpdateQueueBalanceParams) returns (Response) {} //餘額修改更新排隊資訊
+    rpc UpdateQueueByLevel(EditLevelParams) returns (Response) {} //修改層級連帶修改排隊資訊
+    rpc DeleteContinuePayOrder(DeleteContinuePayOrderParams) returns (Response) {} //刪除連續提單紀錄
+    //查詢資料用
+    rpc CheckBeeOrder(Uuids) returns (CheckReturn) {} //查詢蜜蜂是否有訂單再處理中
+    rpc GetBeeStatistics(Uuids) returns (BeeStatistics) {} //查詢蜜蜂&操作員帳戶統計資訊 代收總額 代付總額 代收筆數 代付筆數 今日成功率 
+    rpc GetBeeListInfo(Uuids) returns (BeeListInfoData) {} //取得蜜蜂 等待收款總額 出款鎖定總額 待結算活動獎勵 待結算收款佣金 待結算出款佣金
+    rpc GetSuccessRate(Uuids) returns (SuccessRateResponse) {} //取得商戶成功率
+    rpc GetBankCardSuccessRateAndAmount(BankCardIds) returns (BankCardStatisticsInfo) {} //根據銀行卡IDs取得今日成功率 今日交易額
+    rpc GetAgentUnsettledProfitList(Uuids) returns (AgentUnsettledProfitList) {} //取得代理待結算利潤列表
+    rpc GetCardPoolTodayAmount(CardPoolIds) returns (CardPoolTodayAmountList) {} //取得卡池今日流水
+    rpc GetActivityRewardList(GetActivityRewardListParams) returns (GetActivityRewardListResponse) {} //活動獎勵列表
+    rpc GetBankCardRunCountAndLastTime(BankCardId) returns (GetBankCardRunCountAndLastTimeResponse) {} //根據銀行卡IDs取得今日成功率 今日交易額
+
+    //外部Api
+    rpc GetAgentIndex(EmptyRequest) returns (AgentIndex) {} //代理首頁 可用餘額 本月利潤 昨日利潤 今日尚未結算利潤
+    rpc GetMerchantIndex(DateSerach) returns (MerchantIndex) {} //商戶首頁
+// 測試背景用
+    rpc Test(EmptyRequest) returns (Response) {} //測試用
+}

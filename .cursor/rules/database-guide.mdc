@@ -1,0 +1,203 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# 數據庫開發指南
+
+## MySQL
+
+### 1. 配置
+```yaml
+database:
+  host: localhost
+  port: 3306
+  user: root
+  password: your-password
+  database: pigeon
+  charset: utf8mb4
+  collation: utf8mb4_unicode_ci
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: 3600
+  conn_max_idletime: 600
+```
+
+### 2. 連接管理
+```go
+// 創建數據庫連接
+db, err := mysql.New(cfg)
+if err != nil {
+    log.Fatal("無法連接到數據庫", zap.Error(err))
+}
+defer db.Close()
+
+// 使用連接池
+db.SetMaxIdleConns(10)
+db.SetMaxOpenConns(100)
+db.SetConnMaxLifetime(time.Hour)
+```
+
+### 3. 事務處理
+```go
+// 開始事務
+tx := db.Begin()
+if tx.Error != nil {
+    return tx.Error
+}
+
+// 執行操作
+if err := tx.Create(&user).Error; err != nil {
+    tx.Rollback()
+    return err
+}
+
+// 提交事務
+return tx.Commit().Error
+```
+
+### 4. 數據遷移
+```bash
+# 創建遷移文件
+go run cmd/migrate/main.go create -name create_users_table
+
+# 執行遷移
+go run cmd/migrate/main.go up
+
+# 回滾遷移
+go run cmd/migrate/main.go down
+```
+
+## Redis
+
+### 1. 配置
+```yaml
+redis:
+  host: localhost
+  port: 6379
+  password: ""
+  db: 0
+  pool_size: 100
+  min_idle_conns: 10
+  dial_timeout: 5
+  read_timeout: 3
+  write_timeout: 3
+  pool_timeout: 4
+```
+
+### 2. 連接管理
+```go
+// 創建 Redis 連接
+redis, err := redis.New(cfg)
+if err != nil {
+    log.Fatal("無法連接到 Redis", zap.Error(err))
+}
+defer redis.Close()
+
+// 使用連接池
+redis.Options().PoolSize = 100
+redis.Options().MinIdleConns = 10
+```
+
+### 3. 基本操作
+```go
+// 設置值
+err := redis.Set(ctx, "key", "value", time.Hour).Err()
+
+// 獲取值
+val, err := redis.Get(ctx, "key").Result()
+
+// 刪除值
+err := redis.Del(ctx, "key").Err()
+
+// 設置過期時間
+err := redis.Expire(ctx, "key", time.Hour).Err()
+```
+
+### 4. 高級特性
+```go
+// 使用 Pipeline
+pipe := redis.Pipeline()
+pipe.Set(ctx, "key1", "value1", time.Hour)
+pipe.Set(ctx, "key2", "value2", time.Hour)
+_, err := pipe.Exec(ctx)
+
+// 使用 Transaction
+tx := redis.TxPipeline()
+tx.Set(ctx, "key1", "value1", time.Hour)
+tx.Set(ctx, "key2", "value2", time.Hour)
+_, err := tx.Exec(ctx)
+
+// 使用 Pub/Sub
+pubsub := redis.Subscribe(ctx, "channel")
+defer pubsub.Close()
+
+// 發布消息
+err := redis.Publish(ctx, "channel", "message").Err()
+
+// 訂閱消息
+ch := pubsub.Channel()
+for msg := range ch {
+    fmt.Println(msg.Channel, msg.Payload)
+}
+```
+
+## 最佳實踐
+
+### 1. 數據庫設計
+- 使用適當的數據類型
+- 建立必要的索引
+- 遵循正規化原則
+- 考慮擴展性
+- 實現軟刪除
+
+### 2. 性能優化
+- 使用連接池
+- 實現緩存策略
+- 優化查詢語句
+- 使用適當的索引
+- 實現分頁查詢
+
+### 3. 安全性
+- 使用參數化查詢
+- 實現訪問控制
+- 加密敏感數據
+- 定期備份
+- 監控異常訪問
+
+### 4. 錯誤處理
+- 實現重試機制
+- 記錄錯誤日誌
+- 處理死鎖
+- 實現超時控制
+- 優雅降級
+
+## 開發流程
+
+### 1. 數據庫設計
+- 分析需求
+- 設計表結構
+- 建立關係
+- 創建索引
+- 編寫遷移文件
+
+### 2. 實現數據訪問
+- 創建模型
+- 實現 Repository
+- 添加緩存
+- 實現事務
+- 添加日誌
+
+### 3. 測試和優化
+- 單元測試
+- 性能測試
+- 壓力測試
+- 優化查詢
+- 調整配置
+
+### 4. 部署和維護
+- 執行遷移
+- 監控性能
+- 定期備份
+- 優化索引
+- 處理異常

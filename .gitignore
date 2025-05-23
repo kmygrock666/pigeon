@@ -1,0 +1,20 @@
+# Go build 產物
+bin/
+*.exe
+*.out
+*.test
+
+# IDE/editor 設定
+.vscode/
+.idea/
+*.swp
+
+# OS 檔案
+.DS_Store
+Thumbs.db
+
+# Log 檔案
+*.log
+
+# 不要忽略 vendor/
+# vendor/ 

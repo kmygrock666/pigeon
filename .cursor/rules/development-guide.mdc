@@ -1,0 +1,204 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# 開發指南
+
+## 開發環境
+
+### 1. 環境要求
+- Go 1.21+
+- Docker 20.10+
+- Kubernetes 1.24+
+- MySQL 8.0+
+- Redis 7.0+
+- Protocol Buffers Compiler (protoc)
+- Go plugins for protoc:
+  - protoc-gen-go
+  - protoc-gen-go-grpc
+  - protoc-gen-grpc-gateway
+
+### 2. 開發工具
+- IDE: GoLand/VSCode
+- 版本控制: Git
+- API 測試: Postman
+- 數據庫工具: MySQL Workbench
+- 監控工具: Grafana
+
+## 開發流程
+
+### 1. 代碼規範
+- 遵循 Go 標準代碼規範
+- 使用 gofmt 格式化代碼
+- 使用 golint 檢查代碼
+- 使用 go vet 靜態分析
+- 使用 go test 單元測試
+
+### 2. 版本控制
+- 使用 Git Flow 工作流
+- 遵循提交信息規範
+- 使用分支保護
+- 代碼審查
+- 持續集成
+
+### 3. 測試規範
+- 單元測試覆蓋率 > 80%
+- 集成測試
+- 性能測試
+- 壓力測試
+- 安全測試
+
+## 最佳實踐
+
+### 1. 代碼組織
+- 遵循 Go 項目標準布局
+- 使用依賴注入
+- 實現接口分離
+- 保持代碼簡潔
+- 添加適當註釋
+
+### 2. 錯誤處理
+```go
+// 定義錯誤
+var (
+    ErrNotFound = errors.New("not found")
+    ErrInvalidInput = errors.New("invalid input")
+)
+
+// 錯誤處理
+if err != nil {
+    if errors.Is(err, ErrNotFound) {
+        return nil, fmt.Errorf("resource not found: %w", err)
+    }
+    return nil, fmt.Errorf("failed to process: %w", err)
+}
+```
+
+### 3. 日誌處理
+```go
+// 創建日誌實例
+logger := log.New(&log.Config{
+    Level:      "info",
+    TimeFormat: zapcore.RFC3339NanoTimeEncoder,
+    CallerSkip: 1,
+})
+
+// 使用日誌
+logger.Info("這是一條信息日誌",
+    zap.String("key", "value"),
+    log.TraceFieldFromContext(ctx),
+)
+```
+
+### 4. 配置管理
+```go
+// 加載配置
+cfg, err := config.Load("config/config.yaml")
+if err != nil {
+    log.Fatal("無法加載配置", zap.Error(err))
+}
+
+// 使用配置
+db, err := mysql.New(cfg.Database)
+if err != nil {
+    log.Fatal("無法連接到數據庫", zap.Error(err))
+}
+```
+
+## 開發工具
+
+### 1. 代碼生成
+```bash
+# 生成 API 代碼
+protoc --go_out=. --go_opt=paths=source_relative \
+    --go-grpc_out=. --go-grpc_opt=paths=source_relative \
+    --grpc-gateway_out=. --grpc-gateway_opt=paths=source_relative \
+    api/proto/*.proto
+
+# 生成 Swagger 文檔
+swag init -g cmd/server/main.go
+```
+
+### 2. 測試工具
+```bash
+# 運行單元測試
+go test ./...
+
+# 運行基準測試
+go test -bench=. ./...
+
+# 檢查測試覆蓋率
+go test -cover ./...
+```
+
+### 3. 代碼檢查
+```bash
+# 格式化代碼
+gofmt -w .
+
+# 檢查代碼
+golint ./...
+go vet ./...
+
+# 運行靜態分析
+staticcheck ./...
+```
+
+## 部署流程
+
+### 1. 本地開發
+```bash
+# 運行服務
+go run cmd/server/main.go
+
+# 運行測試
+go test ./...
+
+# 構建二進制
+go build -o bin/server cmd/server/main.go
+```
+
+### 2. Docker 部署
+```bash
+# 構建鏡像
+docker build -f docker/Dockerfile -t pigeon-service .
+
+# 運行容器
+docker run -p 8080:8080 -p 9090:9090 pigeon-service
+```
+
+### 3. Kubernetes 部署
+```bash
+# 部署服務
+kubectl apply -f k8s/deployment.yaml
+
+# 查看日誌
+kubectl logs -f deployment/pigeon-service
+
+# 擴展服務
+kubectl scale deployment pigeon-service --replicas=3
+```
+
+## 故障排查
+
+### 1. 常見問題
+- 服務啟動失敗
+- 數據庫連接問題
+- 性能問題
+- 內存洩漏
+- 死鎖問題
+
+### 2. 排查步驟
+- 檢查日誌
+- 分析監控指標
+- 使用調試工具
+- 檢查配置
+- 驗證環境
+
+### 3. 解決方案
+- 修復代碼問題
+- 調整配置
+- 優化性能
+- 擴展資源
+- 更新依賴

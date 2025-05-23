@@ -1,0 +1,159 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# Go 程式碼風格指南
+
+本專案遵循標準的 Go 程式碼風格，主要參考 [pkg/validator/validator.go](mdc:pkg/validator/validator.go) 的實作方式。
+
+## 命名規範
+
+### 包命名
+- 使用小寫單字
+- 不使用底線或混合大小寫
+- 簡短且具有描述性
+- 範例：`user`, `auth`, `config`
+
+### 介面命名
+- 使用動詞或動詞片語
+- 單一職責
+- 範例：`Reader`, `Writer`, `UserService`
+
+### 結構體命名
+- 使用名詞或名詞片語
+- 清晰表達用途
+- 範例：`User`, `Config`, `DatabaseConnection`
+
+### 方法命名
+- 使用動詞或動詞片語
+- 表達動作
+- 範例：`GetUser`, `CreateOrder`, `ValidateInput`
+
+### 變數命名
+- 使用駝峰式命名法
+- 簡短但具有描述性
+- 範例：`userID`, `maxRetries`, `isValid`
+
+### 常數命名
+- 使用大寫字母
+- 單字間用底線分隔
+- 範例：`MAX_RETRIES`, `DEFAULT_TIMEOUT`
+
+## 程式碼格式
+
+### 縮排
+- 使用 tab 進行縮排
+- 保持一致的縮排風格
+
+### 行長度
+- 建議不超過 100 字元
+- 必要時可以適當延長
+
+### 空行
+- 使用空行分隔邏輯區塊
+- 保持適當的間距
+
+### 註解
+- 使用完整的句子
+- 以句點結尾
+- 保持註解與程式碼同步更新
+
+## 錯誤處理
+
+參考 [internal/user/service/service.go](mdc:internal/user/service/service.go) 的錯誤處理方式：
+
+```go
+if err != nil {
+    return fmt.Errorf("failed to process: %w", err)
+}
+```
+
+## 日誌處理
+
+- 使用結構化日誌
+- 實作日誌級別控制
+- 包含必要的上下文信息
+- 使用適當的日誌格式
+- 實作日誌輪轉
+
+## 最佳實踐
+
+### 1. 可維護性
+- 撰寫清晰的文檔
+- 使用有意義的提交訊息
+- 實作程式碼審查
+- 定期重構
+- 維護更新日誌
+
+### 2. 參考文件
+- [Go 官方文檔](https://golang.org/doc/)
+- [Go 代碼風格指南](https://golang.org/doc/effective_go)
+- [Go 最佳實踐](https://github.com/golang/go/wiki/CodeReviewComments)
+
+### 函式設計
+1. 保持函式簡短且專注
+2. 參數數量適中
+3. 返回明確的錯誤
+4. 使用具名返回值
+
+### 介面設計
+1. 保持介面小巧
+2. 遵循介面隔離原則
+3. 使用組合而非繼承
+
+### 錯誤處理
+1. 總是檢查錯誤
+2. 提供有價值的錯誤訊息
+3. 適當包裝錯誤
+4. 使用自定義錯誤類型
+
+### 並發處理
+1. 使用 context 控制生命週期
+2. 適當使用 goroutine
+3. 注意資源清理
+4. 使用 sync 包進行同步
+
+## 程式碼範例
+
+### 良好的函式設計
+```go
+// GetUserByID retrieves a user by their ID.
+func GetUserByID(ctx context.Context, id string) (*User, error) {
+    if id == "" {
+        return nil, &ValidationError{Field: "id", Message: "cannot be empty"}
+    }
+
+    user, err := userRepo.FindByID(ctx, id)
+    if err != nil {
+        return nil, fmt.Errorf("failed to get user: %w", err)
+    }
+
+    return user, nil
+}
+```
+
+### 良好的介面設計
+```go
+type UserService interface {
+    GetUser(ctx context.Context, id string) (*User, error)
+    CreateUser(ctx context.Context, user *User) error
+    UpdateUser(ctx context.Context, user *User) error
+    DeleteUser(ctx context.Context, id string) error
+}
+```
+
+### 良好的錯誤處理
+```go
+func ProcessUser(user *User) error {
+    if err := validateUser(user); err != nil {
+        return fmt.Errorf("invalid user: %w", err)
+    }
+
+    if err := saveUser(user); err != nil {
+        return fmt.Errorf("failed to save user: %w", err)
+    }
+
+    return nil
+}
+```

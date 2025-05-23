@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package api.v1;
+
+// import "google/api/annotations.proto";
+// import "pigeon/third_party/google/api/http.proto";
+import "google/api/annotations.proto";
+
+option go_package = "/pigeon/api/v1";
+
+// 用戶服務定義
+service UserService {
+  // 獲取用戶信息
+  rpc GetUser(GetUserRequest) returns (User) {
+    option (google.api.http) = {
+      get: "/api/v1/users/{id}"
+    };
+  }
+
+  // 創建用戶
+  rpc CreateUser(CreateUserRequest) returns (User) {
+    option (google.api.http) = {
+      post: "/api/v1/users"
+      body: "*"
+    };
+  }
+
+  // 更新用戶
+  rpc UpdateUser(UpdateUserRequest) returns (User) {
+    option (google.api.http) = {
+      put: "/api/v1/users/{id}"
+      body: "*"
+    };
+  }
+
+  // 刪除用戶
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/users/{id}"
+    };
+  }
+
+  // 獲取用戶列表
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/users"
+    };
+  }
+}
+
+// 獲取用戶請求
+message GetUserRequest {
+  string id = 1;
+}
+
+// 創建用戶請求
+message CreateUserRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+}
+
+// 更新用戶請求
+message UpdateUserRequest {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  string password = 4;
+}
+
+// 刪除用戶請求
+message DeleteUserRequest {
+  string id = 1;
+}
+
+// 刪除用戶響應
+message DeleteUserResponse {
+  bool success = 1;
+}
+
+// 獲取用戶列表請求
+message ListUsersRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string search = 3;
+}
+
+// 獲取用戶列表響應
+message ListUsersResponse {
+  repeated User users = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+// 用戶信息
+message User {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  int64 created_at = 4;
+  int64 updated_at = 5;
+}

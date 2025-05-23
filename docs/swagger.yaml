@@ -1,0 +1,257 @@
+definitions:
+  handler.CreateUserRequest:
+    properties:
+      email:
+        description: 電子郵件
+        example: john@example.com
+        type: string
+      password:
+        description: 密碼
+        example: "123456"
+        maxLength: 32
+        minLength: 6
+        type: string
+      username:
+        description: 用戶名
+        example: johndoe
+        maxLength: 32
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  handler.UpdateUserRequest:
+    properties:
+      email:
+        description: 電子郵件
+        example: john@example.com
+        type: string
+      password:
+        description: 密碼
+        example: "123456"
+        maxLength: 32
+        minLength: 6
+        type: string
+      username:
+        description: 用戶名
+        example: johndoe
+        maxLength: 32
+        minLength: 3
+        type: string
+    type: object
+  model.User:
+    properties:
+      created_at:
+        description: 創建時間
+        type: string
+      email:
+        description: 電子郵件
+        example: john@example.com
+        type: string
+      id:
+        description: 用戶 ID
+        example: 1
+        type: integer
+      password:
+        description: 密碼
+        example: "123456"
+        maxLength: 32
+        minLength: 6
+        type: string
+      updated_at:
+        description: 更新時間
+        type: string
+      username:
+        description: 用戶名
+        example: johndoe
+        maxLength: 32
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  util.Response:
+    properties:
+      code:
+        description: 狀態碼
+        example: 200
+        type: integer
+      data:
+        description: 資料
+      message:
+        description: 訊息
+        example: success
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /health:
+    get:
+      consumes:
+      - application/json
+      description: 檢查服務是否正常運行
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 健康檢查
+      tags:
+      - 系統
+  /users:
+    get:
+      description: 獲取所有用戶列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/util.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.User'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/util.Response'
+      summary: 獲取用戶列表
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: 創建新用戶
+      parameters:
+      - description: 用戶資訊
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/util.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/util.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/util.Response'
+      summary: 創建用戶
+      tags:
+      - users
+  /users/{id}:
+    delete:
+      description: 根據 ID 刪除用戶
+      parameters:
+      - description: 用戶 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/util.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/util.Response'
+      summary: 刪除用戶
+      tags:
+      - users
+    get:
+      description: 根據 ID 獲取用戶詳情
+      parameters:
+      - description: 用戶 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/util.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.User'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/util.Response'
+      summary: 獲取用戶詳情
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: 根據 ID 更新用戶資訊
+      parameters:
+      - description: 用戶 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 用戶資訊
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/util.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/util.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/util.Response'
+      summary: 更新用戶
+      tags:
+      - users
+swagger: "2.0"
