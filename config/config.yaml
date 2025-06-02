@@ -2,7 +2,8 @@ service:
   name: "pigeon"
   http_port: "8888"
   grpc_port: "8081"
-  env: "dev" # dev, test, prod
+  env: "dev"
+  domain: "pigeon" # dev, test, prod
 
 log:
   level: "info"
@@ -47,7 +48,10 @@ redis:
 grpc:
   federer:
     host: "localhost"
-    port: 8082
+    port: 50052
+  usain:
+    host: "localhost"
+    port: 50051
 
 http_client:
   telegram:
@@ -58,3 +62,17 @@ http_client:
     max_idle_conn: 10
     max_idle_conn_per_host: 10
     log: true
+  beckham:
+    host: "awww.hfbmieo.com/"
+    ip: "www.hfbmieo.com/"
+    https: true
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true
+
+telegram_bots:
+  pigeon:
+    token: "1888935667:AAH0FebBdMgnWnI3zM1qc01F8O43zfhx3sI"
+    chat_id:
+      - "907260083"

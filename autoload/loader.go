@@ -9,7 +9,11 @@ import (
 	"pigeon/internal/api/routes"
 	"pigeon/internal/config"
 	"pigeon/internal/di"
+	"pigeon/internal/handler"
 	httpservice "pigeon/internal/service/http_service"
+	telegramservice "pigeon/internal/service/telegram_service"
+	"pigeon/internal/service/telegram_service/service"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -39,15 +43,6 @@ var (
 		loadCompleted: func() {},
 	}
 )
-
-// containerInterceptor 是一個 gRPC 中間件，用於注入 container
-func containerInterceptor(container *di.Container) grpc.UnaryServerInterceptor {
-	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
-		// 將 container 注入到 context 中
-		ctx = di.WithContainer(ctx, container)
-		return handler(ctx, req)
-	}
-}
 
 func AutoLoader() {
 	// 執行載入定檔前，要做的事情
@@ -111,8 +106,28 @@ func AutoLoader() {
 		}
 	}
 
+	// 註冊 telegram bot
+	if cfg.TelegramBots != nil {
+		telegramBots, err := InitTelegramBot(cfg.TelegramBots)
+		if err != nil {
+			panic(err)
+		}
+
+		container.AddService(di.TelegramBots, telegramBots)
+	}
+
+	ctx := waitShutdown(func() {})
+	// 印出設定檔
+	fmt.Println(cfg)
 	// 執行載入完設定檔之後，要做的事情
 	Loader.loadCompleted()
+
+	// 設置關閉超時
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	// 執行背景任務
+	go handler.Background(ctx)
+
 	// 優雅關閉
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -120,31 +135,47 @@ func AutoLoader() {
 		}
 	}()
 
-	// 印出設定檔
-	fmt.Println(cfg)
 	// 等待中斷信號
-	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
-	<-quit
-
-	// 設置關閉超時
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
+	<-ctx.Done()
 	if err := server.Shutdown(ctx); err != nil {
 		panic(err)
 	}
+
+	countdownTime := 5
+	for t := countdownTime; t > 0; t-- {
+		container.GetLogger().Info(fmt.Sprintf("%d秒後退出", t))
+		time.Sleep(time.Second * 1)
+	}
 }
 
+// 使用外部帶入ctx andd cancel
+func waitShutdown(callback func()) context.Context {
+	ctx, cancel := context.WithCancel(context.Background())
+	c := make(chan os.Signal, 1)
+
+	go func() {
+		signal.Notify(c, syscall.SIGHUP, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGTERM)
+
+		defer signal.Stop(c)
+
+		<-c
+		fmt.Println("[notice] get cancel signal")
+		cancel()
+		callback()
+	}()
+
+	return ctx
+}
+
+// initGrpcClient 註冊 grpc client
 func initGrpcClient(client map[string]config.GrpcConfig) (ret map[string]*grpc.ClientConn, err error) {
-	// 註冊 grpc client
 	ret = make(map[string]*grpc.ClientConn)
 	for name, v := range client {
-		conn, err := grpc.Dial(v.Host, grpc.WithTransportCredentials(insecure.NewCredentials()))
-
+		conn, err := grpc.Dial(v.Host+":"+strconv.Itoa(v.Port), grpc.WithTransportCredentials(insecure.NewCredentials()))
 		if err != nil {
 			return ret, err
 		}
+
 		ret[name] = conn
 	}
 
@@ -162,4 +193,18 @@ func initHTTPClient(httpSettings map[string]config.HttpClientConfig) (map[string
 		httpClient[key] = httpservice.NewHttpClientWrapper(context.Background(), key, v.Host, v.IP, time.Duration(v.TimeOut)*time.Second, https, v.Log)
 	}
 	return httpClient, nil
+}
+
+func InitTelegramBot(botSettings map[string]config.TelegramBotConfig) (map[string]*telegramservice.TelegramBot, error) {
+	telegramBot := make(map[string]*telegramservice.TelegramBot)
+	service := service.NewService()
+	handler := telegramservice.NewHandler(service)
+	for name, v := range botSettings {
+		bot, err := telegramservice.NewTelegramBot(name, v.Token, v.ChatID, handler)
+		if err != nil {
+			return nil, err
+		}
+		telegramBot[name] = bot
+	}
+	return telegramBot, nil
 }

@@ -15,12 +15,13 @@ const (
 
 // Config 應用配置
 type Config struct {
-	Service    ServiceConfig               `mapstructure:"service"`
-	Log        LogConfig                   `mapstructure:"log"`
-	Database   map[string]DatabaseConfig   `mapstructure:"database"`
-	Redis      map[string]RedisConfig      `mapstructure:"redis"`
-	Grpc       map[string]GrpcConfig       `mapstructure:"grpc"`
-	HttpClient map[string]HttpClientConfig `mapstructure:"http_client"`
+	Service      ServiceConfig                `mapstructure:"service"`
+	Log          LogConfig                    `mapstructure:"log"`
+	Database     map[string]DatabaseConfig    `mapstructure:"database"`
+	Redis        map[string]RedisConfig       `mapstructure:"redis"`
+	Grpc         map[string]GrpcConfig        `mapstructure:"grpc"`
+	HttpClient   map[string]HttpClientConfig  `mapstructure:"http_client"`
+	TelegramBots map[string]TelegramBotConfig `mapstructure:"telegram_bots"`
 }
 
 // ServiceConfig 服務配置
@@ -29,6 +30,7 @@ type ServiceConfig struct {
 	HTTPPort string `mapstructure:"http_port"`
 	GRPCPort string `mapstructure:"grpc_port"`
 	Env      string `mapstructure:"env"`
+	Domain   string `mapstructure:"domain"`
 }
 
 // LogConfig 日誌配置
@@ -72,6 +74,11 @@ type HttpClientConfig struct {
 	MaxIdleConn        int    `mapstructure:"max_idle_conn"`
 	MaxIdleConnPerHost int    `mapstructure:"max_idle_conn_per_host"`
 	Log                bool   `mapstructure:"log"`
+}
+
+type TelegramBotConfig struct {
+	Token  string   `mapstructure:"token"`
+	ChatID []string `mapstructure:"chat_id"`
 }
 
 // Load 加載配置

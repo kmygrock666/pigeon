@@ -1,0 +1,3284 @@
+syntax = "proto3";  // 定義要使用的 protocol buffer 版本
+
+package usain;  // for name space
+option go_package = "./usain";  // generated code 的 full Go import path
+
+//Request
+message EmptyRequest {}
+
+message SessionRequest {
+    string sid = 1;
+}
+
+message LoginRequest {
+  string account = 1;
+  string pwd = 2;
+  string equipment = 3;
+  string country = 4;
+  string region = 5;
+  string city = 6;
+  optional string code = 7;
+}
+
+message BeeCheckRequest {
+    string account = 1;
+    string pwd = 2;
+    string code = 3;
+}
+
+message AgSignUpRequest {
+    optional string prevId = 1;
+    string account =2;
+    string loginPwd = 3;//登入密碼
+    string mail=4;
+    string rateId=5;//費率
+    optional string referee=6;
+    string name=7;
+    repeated string loginIp = 8;
+    repeated string payIp = 9;
+    PayLimitItem paylimit = 10;
+}
+
+message PayLimitItem {
+    int32 cId = 1;
+    double commission = 2;
+    int32 singleLimit = 3;
+    int32 singleCardLimit = 4;
+    int32 dayLimit = 5;
+}
+
+message MerchantSignUpRequest {
+    string AgId = 1;
+    string account =2;
+    string loginPwd = 3;//登入密碼
+    string mail=4;
+    optional string rateId=5;//費率
+    string name=6;
+    repeated string loginIp = 7;
+    repeated string payIp = 8;
+    repeated string ApiIp = 9;
+    optional string m_name = 10; // 盤口名稱
+    optional string m_address = 11;//盤口網址
+    optional int32 order_dot = 12;//訂單小數點
+    int32 firstCard=13;
+    int32 secondCard=14;
+    int32 thirdCard=15;
+    int32 payCard=16;
+    map<string, int32> permissions = 17; // 商戶開關設定(多個)
+}
+
+message AdminSignUpRequest {
+    string account =1;
+    string loginPwd = 2;//登入密碼
+    string opePwd =3;//操作密碼
+    string mail=4;
+    optional bool status=5;//封鎖
+    optional string remark=6;
+    int32 permissionGroup=7;
+    string name =8;
+}
+
+message roleRequest {
+    int32 role = 1;
+}
+
+message CreatePaymentRequest {
+    string payMentName=1;
+}
+
+message OptSignUpRequest {
+    string account =1;
+    string loginPwd = 2;//登入密碼
+    string opePwd =3;//操作密碼
+    string mail=4;
+    optional int32 status=5;//封鎖
+    optional string remark=6;
+    int32 permissionGroup=7;
+    string name =8;
+    int32 class=9;//班別 1:早班 2:中班 3:晚班 4:大夜班 5:小夜班 0:不分班
+}
+
+//新增系統商
+message SystemAccount {
+    string name = 1;
+    string boss = 2;
+    string mail = 3;
+    string skype = 4;
+    string telegram = 5;
+    string Account = 6;
+    string loginPwd = 7;
+    string opePwd = 8;
+    optional int32 status = 9;
+    optional string remark = 10;
+    double trafficRate = 11;
+}
+
+message CreateLevelParams {
+    string levelName = 1;
+    LevelItem levelItem = 2;
+    optional string remark = 3;
+    int32 levelNum = 4;
+    optional string colCountLimit = 5; //層級代收上限
+    optional int32 priority = 6; //是否優先
+}
+
+message LevelItem {
+    map<string, LevelColItem> levelCol = 1;
+    double PaymentMinLimit = 2; // 代付最低
+    double PaymentMaxLimit = 3; // 代付最高
+    int32 OrderMatchTime = 4; // 訂單匹配時間 分
+    int32 PaymentFreezeTime = 5; // 代付點數凍結時間 分
+}
+
+message LevelColItem {
+    int32 pid = 1; //Pid
+    int32 series = 2;//系列 1:銀行卡 2:支付寶 3:微信 4:數字人民幣 5:虛擬貨幣 6:雲閃付
+    int32 type = 3; //狀態 1:代收 2:代付
+    string name = 4; //渠道名稱
+    double WithdrawalMinLimit = 5; // 代收最低
+    double WithdrawalMaxLimit = 6; // 代收最高
+}
+
+message UpdateLevelParams {
+    int32 lid =1;
+    string levelName = 2;
+    LevelItem levelItem = 3;
+    optional string remark = 4;
+    int32 levelNum = 5;
+    optional string colCountLimit = 6; //層級代收上限
+    optional int32 priority = 7; //是否優先
+}
+
+message LevelList {
+    bool status = 1;
+    int32 code = 2;
+    string msg = 3;
+    repeated level data = 4;
+}
+
+message level {
+    int32 lid =1;
+    string levelName = 2;
+    LevelItem levelItem = 3;
+    string remark = 4;
+    int32 createTime = 5;
+    int32 levelNum = 6;
+    int32 BeeNum = 7;
+    string uuid = 8;
+    string colCountLimit = 9; //層級代收上限
+    int32 priority = 10; //是否優先
+}
+
+message levelByBee {
+    int32 lid =1;
+    string levelName = 2;
+    LevelItem levelItem = 3;
+    string remark = 4;
+    int32 createTime = 5;
+    int32 levelNum = 6;
+    string uuid = 8;
+    RangeItem BabkToday = 9;
+    RangeItem AlipayToday = 10;
+    RangeItem WechatToday = 11;
+    RangeItem ECNYToday = 12;
+    RangeItem PayToday = 13;
+}
+
+message RangeItem {
+    double MinLimit = 1; // 代收最低
+    double MaxLimit = 2; // 代收最高
+}
+
+message levelResp {
+    level data = 1;
+}
+
+message levelRespByBee {
+    levelByBee data = 1;
+}
+
+message LevelRequest {
+    int32 lid = 1;
+}
+
+message LevelBeeRequest {
+    string account = 1;
+}
+
+message CreateCardPoolParams {
+    string cardPoolName = 1;
+    int32 Type = 2;
+    int32 matchTime = 3;
+}
+
+message Rate {
+    double portion = 1;
+    int32 coin = 2;
+}
+
+message Condition {
+    string startTime = 1;
+    string endTime = 2;
+    message Gold {
+      int32 min = 1;
+      int32 max = 2;
+    }
+    Gold gold = 3;
+}
+
+message PaymentData {
+    Rate rate = 1;
+    Condition condition = 2;
+}
+  
+message RateList {
+    map<string, PaymentRate> payment_data = 1;
+}
+
+
+message CreateAgAccountResponse{
+    string agAccount=1;
+}
+
+message CreateMerchantAccountResponse{
+    string MerchantAccount=1;
+}
+
+message ArrayPermissionsResponse {
+    map<string, int32> permissionGroupList = 1;
+}
+
+message PermissionsGroupResponse {
+    string name = 1;
+    map<string, int32> permissionGroupList = 2;
+    int32 pgid = 3;
+    bool status = 4;
+}
+
+message PermissionsGroupListResponse {
+    bool status = 1;
+    repeated PermissionsGroupResponse data = 2;
+}
+
+message MappPrmissionsEntry {
+    string id = 1;
+    string permissionsName = 2;
+}
+
+message PaymentResponse{
+    repeated payMent payMentList = 1;
+}
+
+message UpdatePaymentRequest{
+    repeated UpdatePayment payMentList = 1;
+}
+
+message UpdatePayment {
+    int32 payMentId=1;
+    double DailyReceiptsLimit = 2; //每日收款限額
+    optional int32 condition = 3; //條件 0:關閉 1:讓分 2:附言 3:讓分+附言
+    optional bool status = 4;
+}
+//交易渠道
+message payMent {
+    string payMentName=1;
+    int32 pid=2;
+    double DailyReceiptsLimit = 3; //每日收款限額
+    int32 condition = 4; //條件 0:關閉 1:讓分 2:附言
+    bool status = 5;
+    int32 series = 6;//系列 1:銀行卡 2:支付寶 3:微信 4:數字人民幣 5:虛擬貨幣 6:雲閃付
+    int32 type = 7; //狀態 1:代收 2:代付
+}
+
+message PaymentRate {
+    map<string, PaymentData> list = 1;
+    string remark = 2;
+    int32 status = 3;
+    double limit_min = 4; //單筆收款最低限額
+    double limit_max = 5; //單筆收款最高限額
+    double day_limit = 6; //每日收款限額
+}
+
+message returnResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+}
+
+message returnRateID {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    string rateId=4;
+}
+
+message userInfo {
+    string Uuid = 1;
+    string Mail = 2;
+    int32 HallId = 3;
+    int32 Role = 4;
+    int32 Sub = 5;
+    string Prev = 6;
+    string RateId = 7;
+    string Account=8;
+    int32 Pgid=9;
+    string MainId = 10;
+    map<string, int32> Permissions = 11;
+    bool bindOTPStatus = 12;
+    bool OpePwdStatus = 13;
+    int32 LastLoginTime = 14;
+    int32 CurrentLoginTime = 15;
+    bool chkLoginPwdStatus = 16;
+    int32 PayCardPoolId = 17;
+    double balance = 18;
+    double frozenGold = 19;
+    string mainAccount = 20;
+}
+
+message BeeSignUpParams {
+    string Account=1;
+    string Password=2;
+    string Mail=3;
+    optional int32 OperatorNum=4;
+    map<string, Rate> rate = 5;
+    optional string Prev_Id =6;
+}
+
+message BeeSignUpCheckParams {
+    string randkey = 1;
+    string mail = 2;
+    string account=3;
+}
+
+message BeeSignUpCheckMail {
+    string code = 1;
+    string randkey = 2;
+    string mail = 3;
+    string account=4;
+}
+
+message setRolePermissionsGroupRequest {
+    string uuid = 1;
+    int32 role = 2;
+    map<string, int32> permissions = 3;
+}
+
+message CreatePermissionsGroupParams {
+    string name = 1;
+    map<string, int32> permissions = 2;
+}
+
+message UpdatePermissionsGroupParams {
+    string name = 1;
+    map<string, int32> permissions = 2;
+    int32 pgid = 3;
+}
+
+message UpdatePermissionsGroupIpListParams {
+    string name = 1;
+    repeated string login_ip = 2;
+    int32 pgid = 3;
+    repeated string ope_ip = 4;
+}
+
+message PgIdRequest {
+    int32 pgid = 1;
+}
+
+message checkOperatePwdParams {
+    string operatePwd = 1;
+}
+
+message checkOtpParams {
+    string otp = 2;
+}
+
+message checkOptAndOpePwdParams {
+    string operatePwd = 1;
+    string otp = 2;
+}
+
+message bindOptResopnse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    string base64 = 4;
+    string key = 5;
+}
+
+message FreezenMoney {
+    string uuid = 1;
+    int32 role = 2;
+    double money = 3;
+    optional int32 time = 4;
+    optional int32 type = 5;
+    optional string remark = 6;
+    optional string orderID = 7;
+}
+
+message GetFreezenMoneyResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    repeated FreezenMoneyItem FreezenMoneyItems = 4;
+    double balance = 5;           //目前餘額
+    double currentFrozen = 6;     //目前凍結餘額
+    int32 time = 7;               //解凍時間
+    string remark = 8;
+}
+
+message FreezenMoneyItem {
+    double money = 1;
+    int32 timeUnfrezz = 2;  //解凍時間
+    int32 type = 3;
+    string remark = 4;
+    int32 createTime = 5;    //修改時間
+    string opeAccount = 6;   //操作人
+    string opeIp = 7;        //操作ip
+    string orderID = 8; //凍結訂單號
+    string sourceOrderID = 9;//凍結來源訂單號
+    int32 id = 10;
+}
+
+message FreezeMoneyByRoleAccRequest {
+    string account = 1;
+    int32 role = 2;
+    double money = 3;
+    int32 time = 4;
+    int32 type = 5;
+    optional string remark = 6;
+    optional string orderID = 7;
+}
+
+message ReturnAgListResponse {
+    message ReturnAgListItem {
+        repeated AgListItem agListItem = 1;
+        int32 totalCount = 2;
+        int32 totalDownMemberCount = 3;
+        map<string,AccountListItem> PrevList = 4;
+        double totalBalance = 5;
+        double totalFrozen = 6;
+        int32 totalUnderAccountNum = 7;
+        int32 totalAgentsNum = 8;
+        double totalUnsettlementProfit = 9;  //未結算利潤
+    }
+    bool status = 3;
+    string msg = 2;
+    int32 code = 1;
+    ReturnAgListItem result = 4;
+}
+
+message AccountListItem{
+    int32 role = 1;
+    string uuid = 2;
+    string account = 3;
+}
+
+message AgListItem{
+    string name = 1;
+    string account =2;
+    int32 accountStatus = 3;      //帳號狀態
+    int32 createTime = 4;          //註冊時間
+    int32 loginTime = 5;           //最後登入時間
+    int32 underAccountNum = 6;     //下級數量
+    int32 agentsNum = 7;           //代理商戶數
+    double UnsettlementProfit = 8;  //未結算利潤
+    double balance = 9;             //餘額
+    double frozenGold = 10;         //凍結資金
+    string remark = 11;
+    string uuid = 12;
+    int32 nextAccountNumByAg = 13; //此帳號下級數量
+}
+
+message MerchantListResponse {
+    repeated McListItem mcListItem = 1;
+    double totalBalance = 5;
+    double totalFrozen = 6;
+    double totalSuccessRate = 7;
+}
+
+message McListItem {
+    string name = 1;
+    string account =2;              //商戶號
+    int32 accountStatus = 3;        //帳號狀態
+    int32 lastLoginTime = 4;        //最後登入時間
+    int32 currentLoginTime = 5;     //本次登入時間
+    string agAccount =6;            //代理號
+    double riskMoney = 7;            //風險資金
+    double balance = 8;              //餘額
+    double successRate = 9;          //成功率
+    string remark = 10;
+    string lastLoginIp = 11;        //上次登入ip
+    string currentLoginIp = 12;     //本次登入ip
+    string uuid = 13;
+    int32 createTime = 14;          //創建時間
+}
+
+message EditMerchantInfoResponse {
+    repeated EditMerchantInfoItem merchantInfoItem = 1;
+    double totalBalance = 2;
+    double totalFrozen = 3;
+    double totalSuccessRate = 4;
+}
+
+message EditMerchantInfoItem {
+    string name = 1;
+    string account =2;              //商戶號
+    int32 accountStatus = 3;        //帳號狀態
+    int32 lastLoginTime = 4;        //最後登入時間
+    int32 currentLoginTime = 5;     //本次登入時間
+    string agAccount =6;            //代理號
+    double riskMoney = 7;            //風險資金
+    double balance = 8;              //餘額
+    double successRate = 9;          //成功率
+    string remark = 10;
+    string lastLoginIp = 11;        //上次登入ip
+    string currentLoginIp = 12;     //本次登入ip
+    string uuid = 13;
+    int32 createTime = 14;          //創建時間
+    map<string, int32> permissions = 15; // 權限
+}
+
+message BeeListResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    repeated BeeListItem Beelists = 4;
+    map<string,AccountListItem> PrevList = 5;
+    double totalBalance = 6;
+    double totalTeamBalance = 7;
+    double totalFrozen = 8;
+    double totalSuccessRate = 9;
+    double totalPendReceipts = 10;
+    double totalLockedWithdrawals = 11;
+    double totalFrozenAmount = 12;
+    double totalPendReceiptSettlement = 13;
+    double totalCommissionPendWithdrawals = 14;
+    double totalRewardPendActivitySettlement = 15;
+    int32 total = 16;
+    int32 totalDownMemberCount = 17;
+}
+
+message BeeListItem {
+    string name = 1;            //暱稱
+    int32 downMemberCount = 2;  //下層數量
+    double balance = 3;          //個人餘額
+    double groupBalance = 4;     //團隊餘額
+    double onGoingMoney = 5;     //處理中餘額
+    double processingProfit = 6;//待結算餘額
+    int32 createTime = 7;      //創建時間
+    int32 lastLogingTime = 8;  //最後登入時間
+    int32 loginStatus = 9;     //登入狀態
+    int32 accountStatus = 10;   //帳號狀態
+    string account = 11;        //帳號
+    string uuid = 12;        //uuid
+    double pendReceipts = 13;   //待收款
+    double lockedWithdrawals = 14;     //鎖定出款
+    double frozenAmount = 15;   //凍結金額
+    double pendReceiptSettlement = 16;   //待結算
+    double commissionPendWithdrawals = 17;   //佣金待出款
+    double rewardPendActivitySettlement = 18;   //獎勵待活動結算
+    string remark = 19;
+    string prevUuid = 20;
+    string prevAccount = 21;
+    string prevName = 22;
+    bool GoogleAuth = 23;
+    double downMemberGroupFrozenAmount = 24;
+}
+
+message BlackList {
+    int32 role = 1;
+    int32 type = 2;
+    optional UpdateBlackParamsIp ip = 3;
+    optional string bankCard = 4;
+    optional string remark = 5;
+    optional string name = 6;
+    optional string merchant = 7;
+}
+
+message SearchBlackList {
+    int32 role = 1;
+    int32 type = 2;
+    optional string ip = 3;
+    optional string bankCard = 4;
+    optional string remark = 5;
+    optional string name = 6;
+    optional string merchant = 7;
+    int32 page = 8;
+    int32 limit = 9;
+}
+
+message BlackListResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    repeated BlackItem data = 4;
+    int32 total = 5;
+}
+
+message BlackItem {
+    int32 role = 1;
+    int32 type = 2;
+    repeated string ip = 3;
+    string bankCard = 4;
+    string remark = 5;
+    string name = 6;
+    string merchant = 7;
+    int32 id = 8;
+    int32 createTime = 9;
+}
+
+message UpdateBlackParams {
+    int32 id = 8;
+    int32 role = 1;
+    int32 type = 2;
+    optional UpdateBlackParamsIp ip = 3;
+    optional string bankCard = 4;
+    optional string remark = 5;
+    optional string name = 6;
+    optional string merchant = 7;
+}
+
+message UpdateBlackParamsIp {
+    repeated string ip = 1;
+}
+
+message ChangeBeePrevRequest{
+    string Account = 1;       //被移桶帳號
+    string newPrevAccount = 2;//新上層帳號
+    bool clearRate = 3; //是否清除費率
+}
+
+message AgEditRequest {
+    optional string name = 1;
+    optional string mail =2;
+    optional string referee = 3;
+    optional int32 accountStatus=4;
+    repeated string loginIps = 5;
+    repeated string payIp = 6;
+    optional string Remark = 7;
+    string uuid = 8;
+    optional string rateId = 9;    
+    optional PayLimitItem paylimit = 10;
+    optional string loginPwd = 11;
+}
+
+message ReturnAgInfoResponse {
+    string name = 1;
+    string account =2;
+    string mail = 3;          
+    string referee = 4;           //介紹人
+    repeated string loginIps = 5;
+    repeated string payIp = 6;
+    int32 accountStatus = 7;     //帳號狀態
+    int32 LoginStatus = 8;        //登入限制狀態
+    int32 OptPasswordStatus = 9;   //操作密碼限制
+    string Remark = 10;
+    bool status = 11;
+    string msg = 12;
+    int32 code = 13;
+    PayLimitItem paylimit = 14;
+    string prevUuid = 15;
+    string prevName = 16;
+}
+
+message BeeUserInfo {
+    string uuid = 1;
+    string name = 2;
+    string mail = 3;
+    string wechat = 4;
+    string skype = 5;
+    string phone = 6;
+}
+
+message UpdatePwdRequest {
+    string oldPwd = 1;
+    string newPwd = 2;
+    string checkNewPwd = 3;
+    string colName = 4;
+}
+
+message AddOpePwdParams {
+    string opePwd = 1;
+    string checkOpePwd = 2;
+}
+
+message UpdateBeeUserInfoParams {
+    string wechat = 1;
+    string skype = 2;
+}
+
+message BeeNextInfo {
+    string name = 1;
+    string mail = 2;
+    string account = 3;
+    string password = 4;
+    string checkpwd = 5;
+    optional string code = 6;
+    map<string, Rate> rate = 7;
+    string phone = 8;
+}
+
+message BeeSignUpByinviteCode {
+    string name = 1;
+    string phone = 2;
+    string account = 3;
+    string mail= 4;
+    string pwd = 5;
+    string chkpwd = 6;
+    string inviteCode = 7;
+    optional string code = 8;
+}
+
+message beeRate {
+    map<string, Rate> rate = 1;
+}
+
+message beeForgetPwd {
+    string account = 1;
+    optional string Code = 2;
+}
+
+message MerchantEditRequest {
+    optional int32 accountStatus=1;
+    string account =2;
+    string mail=3;
+    string name=4;
+    repeated string loginIp = 5;
+    repeated string payIp = 6;
+    repeated string ApiIp = 7;
+    optional string m_name = 8; // 盤口名稱
+    optional string m_address = 9;//盤口網址
+    optional int32 order_dot = 10;//訂單小數點
+    optional string Remark=11;
+    optional string loginPwd=12;
+    map<string, int32> permissions = 13;
+}
+
+message BeeEditRequest {
+    string uuid = 1;
+    optional string mail = 2;
+    optional string wechat = 3;
+    optional string skype = 4;
+    optional string password = 5;
+    optional string phone = 6;
+    optional double margin = 7;
+    optional string remark = 8;
+    optional string blockRemark = 9;
+    optional int32 blockTime = 10;
+    map<string, bool> permissions = 11;//接單設置 -> 權限
+    optional int32 OperatorNumber = 12;
+    optional bool isblock = 13;
+    optional string name = 14;
+    optional int32 levelId = 15;
+}
+
+message BeeDetailRequest {
+    string account = 1;
+}
+
+message BeeDetailResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    string account = 4;
+    string name = 5;
+    string Remark = 6;
+    string blockRemark = 7;
+    string loginPwd = 8;
+    string invitationCode = 9;
+    string phone = 10;
+    string mail = 11;
+    string wechat = 12;
+    string skype = 13;
+    double margin = 14;
+    bool isFrezzed = 15;
+    int32 freezenTime = 16;
+    repeated PermisionGroupItem permisionGroup = 17;
+    int32 OperatorNumber = 18;
+    bool otpStatus = 19;
+    int32 lid = 20;
+}
+
+message PermisionGroupItem{
+    string name = 1;
+    bool permission =2;
+}
+
+message BeeListRequest{
+    optional int32 beeSearchType = 1; // 1 -> 銀行卡名稱 2-> 帳號 3-> 銀行帳號 4-> 邀請碼 5->查上層
+    string value = 2;
+    int32 page = 3;
+    int32 limit = 4;
+} 
+
+message beeEditPwd {
+    string pwd = 1;
+    string chkpwd = 2;
+    optional string Code = 3;
+    string oldpwd = 4;
+}
+
+message merchantIPList{
+    repeated string loginIp = 1;
+    repeated string payIp = 2;
+    repeated string ApiIp = 3;
+}
+
+message AgentIpList {
+    repeated string loginIp = 1;
+    repeated string payIp = 2;
+}
+
+message PermissionsIpListResponse {
+    repeated string loginIp = 1;
+    repeated string opeIp = 2;
+}
+
+message BeeSubAccount {
+    string name = 1;
+    string account = 2;
+    string pwd = 3;
+    string chkpwd = 4;
+    optional string code = 5;
+}
+
+message BeeSubChangeStatus {
+    string uuid = 1;
+    optional bool status = 2;
+}
+
+message RateSearch{
+    string uuid = 1;
+}
+
+message Account {
+    string account = 1;
+}
+
+message Uuid {
+    string uuid = 1;
+}
+
+message UuidAndRole {
+    string uuid = 1;
+    int32 role = 2;
+}
+
+message AdminRow {
+    string uuid = 1;
+    string name = 2;
+    string account = 3;
+    string pGName = 4;
+    bool status = 5;
+    bool GoogleToken = 6;
+    int32 createTime = 7;
+    int32 lastLoginTime = 8;
+    string remark = 9;
+}
+
+message AdminList {
+    bool status = 1;
+    int32 code = 2;
+    string msg = 3;
+    repeated AdminRow data = 4;
+    int32 total = 5;
+}
+
+message AdminInfo {
+    string account = 1;
+    string mail = 2;
+    bool status = 3;
+    string pGName = 4;
+    string remark = 5;
+    int32 pgId = 6;
+    bool googleToken = 7;
+    string nickName = 8;
+}
+
+message EditAdminInfo {
+    string account = 1;
+    string mail = 2;
+    optional bool status = 3;
+    int32 pgId = 4;
+    optional string remark = 5;
+    string Uuid = 6;
+}
+
+message AdminEditHallDomain {
+    int32 hallId = 1;
+    repeated string SystemDomain = 2; //運營員後台網址
+    repeated string MerchantDomain = 3; //商戶後台網址
+    repeated string AgentDomain = 4; //代理後台網址
+    repeated string BeeDomain = 5; //蜜蜂後台網址
+    repeated string BankDomain = 6; //收銀台網址
+}
+
+message AdminEditHallLoginIp {
+    int32 hallId = 1;
+    repeated string loginIp = 2;
+}
+
+message AdminListSearch {
+    string account = 1;
+    int32 page = 2;
+    int32 limit = 3;
+}
+
+message BeeNextListSearch{
+    int32 page = 1;
+    int32 limit = 2;
+    string account = 3;
+    int32 orderBy = 4; //1 -> 個人餘額 2-> 團隊餘額
+    int32 orderType = 5; //1 -> 升序 2-> 降序
+}
+
+message BeeNext{
+    string uuid = 1;
+    string account = 2;
+    double balance = 3;
+    double teamBalance = 4;
+    int32 teamCount = 5;
+    int32 createTime = 6;
+    int32 lastLogingTime = 7;
+}
+
+message BeeNextList{
+    bool status = 1;
+    int32 code = 2;
+    string msg = 3;
+    repeated BeeNext data = 4;
+    int32 total = 5;
+}
+
+message BeeSub{
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    bool status = 4;
+    int32 createTime = 5;
+}
+
+message BeeSubList{
+    bool status = 1;
+    int32 code = 2;
+    string msg = 3;
+    repeated BeeSub data = 4;
+    int32 total = 5;
+}
+
+message BeeSearch{
+    int32 page = 1;
+    int32 limit = 2;
+}
+
+message BeeNextRate {
+    string uuid = 1;
+    map<string, Rate> rate = 2;
+}
+
+message MerchantSubAccount {
+    string name = 1;
+    string account = 2;
+    string pwd = 3;
+    map<string, int32> permissions = 4;
+    optional bool status = 5;
+}
+
+message EditMerchantSubAccountParams {
+    string uuid = 1;
+    string name = 2;
+    map<string, int32> permissions = 3;
+    optional bool status = 4;
+}
+
+message EditMerchantSubPwdParams {
+    string pwd = 1;
+    string chkpwd = 2;
+    string uuid = 3;
+}
+
+message MerchantSubSearch {
+    optional string account = 1;
+    optional string name = 2;
+    optional bool status = 3;
+    int32 page = 4;
+    int32 limit = 5;
+}
+
+message MerchantSub {
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    bool status = 4;
+    bool loginStatus = 5;
+    bool payStatus = 6;
+    bool opePwdStatus = 7;
+}
+
+message MerchantSubList {
+    bool status = 1;
+    int32 code = 2;
+    string msg = 3;
+    repeated MerchantSub data = 4;
+    int32 total = 5;
+}
+
+message MerchantInfo{
+    string Uuid = 1;
+    string name = 2;
+    bool status = 3;
+    map<string, int32> permissions = 4;
+}
+
+message MerchantDetailInfo {
+    string Uuid = 1;
+    string name = 2;
+    bool status = 3;
+    string account = 4;
+    string email = 5;
+    string merLineName = 6;
+    string merLineAddress = 7;
+    string prevAgAccount = 8;
+    bool blackLoginStatus = 9;
+    bool blackPayStatus = 10;
+    repeated string loginIp = 11;
+    repeated string payIp = 12;
+    repeated string ApiIp = 13;
+    bool order_dot = 14;
+    string remark = 15;
+    string prevAgName = 16;
+    int32 firstCardPool = 17;
+    int32 secondCardPool = 18;
+    int32 thirdCardPool = 19;
+    int32 payCardPool = 20;
+    double balance = 21;
+    int32 hallId = 22;
+    string prevAgUuid = 23;
+    double FreezenMoney = 24;
+    bool Sub = 25;
+    string mainUuid = 26;
+    string mainAccount = 27;
+    string mainName = 28;
+    string salt = 29;
+    map<string, int32> permissions = 30;
+}
+
+message UpdatemerchantIPList{
+    string uuid = 1;
+    repeated string payIp = 2;
+    repeated string ApiIp = 3;
+    repeated string loginIp = 4;
+}
+
+message IpSearch {
+    optional string ip = 1;
+    int32 page = 2;
+    int32 limit = 3;
+    optional string account = 4;
+    optional int32 startTime = 5;
+    optional int32 EndTime = 6;
+}
+
+message IpRecord {
+    string loginIp = 1;
+    string account = 2;
+    int32 time = 3;
+    string loginurl = 5;
+    string equipment = 6;
+    string country = 7;
+    string province = 8;
+    string city = 9;
+}
+
+message IpList {
+    bool status = 1;
+    int32 code = 2;
+    string msg = 3;
+    repeated IpRecord data = 4;
+    int32 total = 5;
+}
+
+message UpdateBeeRate {
+    string uuid = 1;
+    map<string, Rate> rate = 2;
+}
+
+message UpdateAgOrMerRate {
+    string uuid = 1;
+    int32 role  =2;
+    map<string, PaymentRate> payment_data =  3;
+}
+
+message MerAgRate{ 
+    map<string, PaymentRate> Ag = 1; 
+    map<string, PaymentRate> Mer = 2; 
+}
+
+message GetOptListRequest{
+    string Account = 1;
+    int32 page = 2;
+    int32 limit = 3;
+}
+
+message GetOptListResponse{
+    bool status = 1;
+    int32 code = 2;
+    string msg = 3;
+    repeated OptListItems optLists= 4;
+    int32 totalCount = 5;
+}
+
+message OptListItems{
+    int32 Shift = 1; //班別
+    string Account = 2; //帳號
+    string Name = 3; //暱稱
+    string PermissionGroup = 4; //權限群組名稱
+    int32 AccountStatus = 5; //帳號狀態
+    bool GoogleAuth = 6; //谷哥認證
+    int32 CreateTime = 7; //創建時間
+    int32 LastLoginTime = 8; //最後登入時間
+    string Remark = 9; //備註
+    string uuid = 10;
+    string email = 11;
+}
+
+message ResetBeeInviteCodeRequest{
+    string Account = 1;
+}
+
+message SetOptLimitRequest{
+    string Account = 1;
+    string key = 2;  // Login 設置登入限制  Payment 設置支付密碼限制
+    optional int32 SetStatus = 3; //設置限制的status 
+}
+
+message ResetOtpRequest{
+    string Account = 1;
+}
+
+message EditOptRequest {
+    string Uuid = 1;
+    optional int32 Shift = 2; //班別
+    optional string Name = 3; //暱稱
+    optional int32 PgId = 4; //權限群組id
+    optional bool AccountStatus = 5; //帳號狀態
+    optional string Mail = 6;
+    optional string Remark = 7;
+    optional string OpePwd = 8;
+    optional string LoginPwd = 9;
+}
+
+message GetMerchantListByAgRequest{
+    string AgAccount = 1;
+}
+
+message GetFreezeMoneyByRoleRequest{
+    string Account = 1;
+    int32 Role = 2;
+}
+
+message GetAgListRequest{
+    optional string Account = 1;
+    optional string Name = 2;
+    optional bool Status = 3;
+    optional string prevUUid = 4;
+    int32 page = 5;
+    int32 limit = 6;
+}
+
+message GetInviteCodeRequest{
+    optional string Account = 1;
+    optional string InviteCode = 2;
+}
+
+message StopInviteCodeParams {
+    string InviteCode = 1;
+}
+
+message InviteCodeList {
+    string Account = 1;
+    repeated InviteCode codeList = 2;
+    map<string, Rate> rate = 3;
+}
+
+message InviteCode {
+    string inviteCode = 1;
+    bool status = 2;
+}
+
+message CardPoolItem {
+    int32 id = 1;
+    string cardPoolName = 2;
+    int32 type = 3;
+    double todayReceipts = 4;
+    bool status = 5;
+    int32 matchTime = 6;
+    int32 merchantNum = 7;
+}
+
+message CardPoolListItem {
+    int32 id = 1;
+    string cardPoolName = 2;
+    int32 type = 3;
+    double todayReceipts = 4;
+    bool status = 5;
+    int32 matchTime = 6;
+    int32 merchantNum = 7;
+}
+
+message CardPoolListResponse {
+    repeated CardPoolListItem data = 4;
+}
+
+message CardPoolList {
+    repeated CardPoolItem data = 4;
+}
+
+message UpdateCardPoolParams {
+    string cardPoolName = 1;
+    int32 Type = 2;
+    int32 matchTime = 3;
+    int32 id = 4;
+}
+
+message CardPoolDetail {
+    int32 id = 1;
+    string cardPoolName = 2;
+    int32 Type = 3;
+    int32 matchTime = 4;
+}
+
+message GetCardPoolRequest {
+    int32 id = 1;
+}
+
+message GetChangeBeePrevInfoResponse{
+    ChangeBeePrevInfoItem bee = 1;          //移桶帳號
+    ChangeBeePrevInfoItem newBoss = 2;      //被移桶帳號 新上級
+    bool status = 3;
+    string msg = 4;
+    int32 code = 5;
+}
+
+message ChangeBeePrevInfoItem {
+    string uuid = 1;
+    string account = 2;
+    string prevAccount = 3;          //上層帳號
+    map<string, Rate> rate = 4;
+}
+
+message UpdateMerchantStatusParams {
+    repeated string uuid = 1;
+    optional bool status = 2;
+}
+
+message StopCardPoolParams {
+    int32 id = 1;
+}
+
+message UpdateMerchantCardPoolParams {
+    string uuid = 1;
+    int32 firstCardPoolId = 2;
+    int32 secondCardPoolId = 3;
+    int32 thirdCardPoolId = 4;
+    int32 payCardPoolId = 5;
+}
+
+message AgDetailInfo {
+    string Uuid = 1;
+    string name = 2;
+    bool status = 3;
+    string account = 4;
+    string email = 5;
+    string Referee = 6;
+    bool blackLoginStatus = 7;
+    bool blackPayStatus = 8;
+    repeated string loginIp = 9;
+    repeated string payIp = 10;
+    string remark = 11;
+    double balance = 12;
+    double FreezenMoney = 13;
+    string PrevId = 14;
+}
+
+message BeeLevelSearch {
+    int32 id = 2;
+    int32 page = 3;
+    int32 limit = 4;
+}
+
+message BeeLevelSearchResponse {
+    repeated BeeLevelSearchItem data = 1;
+    int32 total = 2;
+}
+
+message BeeLevelSearchItem {
+    string Account = 1;
+    int32 lastLoginTime = 2;
+    string uuid = 3;
+    int32 updateTime = 4;
+}
+
+message AGPayLimit {
+    int32 id = 1;
+    int32 cardId = 2;
+    double commission = 3;
+    int32 singleLimit = 4;
+    int32 singleCardLimit = 5;
+    int32 dayLimit = 6;
+}
+
+message BigData{
+    string name = 1;
+    string account = 2;
+}
+
+message BigDataSearch{
+    optional string account = 2;
+    optional SearchTime time = 3;
+    int32 page = 5;
+    int32 limit = 6;
+}
+
+message BigDataList{
+    repeated BigData data = 1;
+    int32 total = 2;
+}
+
+message HallList{
+    repeated HallListItem data = 1;
+    int32 total = 2;
+}
+
+message HallListItem {
+    string name = 1;
+    string account = 2;
+    string boss = 3;
+    string telegram = 4;
+    string skype = 5;
+    int32 createTime = 6;
+    bool status = 7;
+    int32 beeTotal = 8;
+    int32 opterateTotal = 9;
+    int32 agentTotal = 10;
+    int32 merchantTotal = 11;
+    double balance = 12;
+    int32 hallId = 13;
+    bool googleToken = 14;
+}
+
+message HallListSearch {
+    optional string Account = 1;
+    optional string Telegram = 2;
+    optional string Skype = 3;
+    optional SearchTime time = 4;
+    optional bool status = 5;
+    int32 page = 6;
+    int32 limit = 7;
+}
+
+message SearchTime {
+    int32 startTime = 1;
+    int32 endTime = 2;
+}
+
+message AgNameList {
+    string uuid = 1;
+    string name = 2;
+    string account = 3;
+}
+
+message AgNameListResponse {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    repeated AgNameList data = 4;
+}
+
+message GlobalSetting {
+    int32 BlacklistLockTime = 1;
+    int32 PaymentOverTime = 2;
+    int32 BeePaymentCardOpenTimeInterval = 3;
+    int32 RetentionPeriodOfData = 4;
+    int32 LoginPwdErrorLimit = 5;
+    int32 OperationPwdErrorLimit = 6;
+    int32 IdleLogoutTime = 7;
+    int32 ConsecutiveCollectionOrders = 8;
+    int32 FailedOrdersLimit = 9;
+    int32 SuccessResetOrder = 10;
+    int32 OrderRangeSwitch = 11;
+    double BeePaymentRatePercent = 12;
+    double BeePaymentRateCoin = 13;
+    int32 PerformanceReportQueryDateLimit = 14;
+}
+
+message UpdateGlobalSettingParams {
+    optional int32 BlacklistLockTime = 1;
+    optional int32 PaymentOverTime = 2;
+    optional int32 BeePaymentCardOpenTimeInterval = 3;
+    optional int32 RetentionPeriodOfData = 4;
+    optional int32 LoginPwdErrorLimit = 5;
+    optional int32 OperationPwdErrorLimit = 6;
+    optional int32 IdleLogoutTime = 7;
+    optional int32 ConsecutiveCollectionOrders = 8;
+    optional int32 FailedOrdersLimit = 9;
+    optional int32 SuccessResetOrder = 10;
+    optional int32 OrderRangeSwitch = 11;
+    optional double BeePaymentRatePercent = 12;
+    optional double BeePaymentRateCoin = 13;
+    optional int32 PerformanceReportQueryDateLimit = 14;
+}
+
+message OperateLog {
+    int32 type = 1; // 1->公告管理 2->帳號管理 3->活動管理 4->系統管理 5->金流管理
+    int32 hallId = 2;
+    string operatorUuid = 3;//操作者UUid
+    int32 operatorRole = 4;//操作者角色
+    string operateAccount = 5;//操作者帳號
+    string passiveUuid = 6;//被動者UUid
+    int32 passiveRole = 7;//被動者角色
+    string passiveAccount = 8;//被動者帳號
+    string content = 9;//內容
+    string operate = 10;//操作 (新增、刪除、修改)
+    int32 createTime = 11;//創建時間
+    string ip = 12;//操作IP
+}
+
+message OperateLogSearch {
+    optional int32 type = 1; //0->全部 1->公告管理 2->帳號管理 3->活動管理 4->系統管理 5->金流管理
+    optional int32 operateType = 2; // 0->全部 1->新增 2->刪除 3->修改
+    optional SearchTime time = 3;
+    optional string value = 4;//針對描述加上操作者帳號 異動者帳號
+    int32 page = 5;
+    int32 limit = 6;
+    optional string passiveAccount = 7; //被異動者帳號
+    optional string operateAccount = 8; //操作者帳號
+    optional string content = 9; //備註
+}
+
+message AccountLogSearch {
+    optional string account = 1;
+    optional SearchTime time = 2;
+    optional int32 type = 3; // 0->全部 1->登入密碼 2->操作密碼
+    int32 page = 4;
+    int32 limit = 5;
+}
+
+message AccountLog {
+    string account = 1;
+    int32 type = 2; // 1->登入密碼 2->操作密碼
+    int32 createTime = 3;
+    string ip = 4;
+    string name = 5;
+}
+
+message AccountLogList {
+    repeated AccountLog data = 1;
+    int32 total = 2;
+}
+
+message OperateLogList {
+    repeated OperateLog data = 1;
+    int32 total = 2;
+}
+
+message hallIdRequest {
+    int32 hallId = 1;
+}
+
+message BeeDomain{
+    repeated string domain = 1;
+}
+
+message ResetData{
+    string uuid = 1;
+    int32 role = 2;
+}
+
+message HallDomain{
+    repeated string Beedomain = 1;
+    repeated string Operatedomain = 2;
+    repeated string Agentdomain = 3;
+    repeated string Merchantdomain = 4;
+    repeated string Cashdomain = 5;
+}
+
+message HallId{
+    int32 id = 1;
+}
+
+message HallLoginIp{
+    repeated string ip = 1;
+}
+
+message EditSystemAccount {
+    optional string name = 1;
+    optional string boss = 2;
+    optional string mail = 3;
+    optional string skype = 4;
+    optional string telegram = 5;
+    optional int32 status = 6;
+    optional string remark = 7;
+    optional double trafficRate = 8;
+    int32 hallId = 9;
+}
+
+message BankMaintainItemList {
+    repeated BankMaintainItem data = 1;
+}
+
+message CreateBankRequest {
+    string name = 1;
+    optional int32 status = 2;
+    BankMaintainItemList maintainItem = 3;
+    optional string remark = 4;
+}
+
+message CreateBankByAdmin {
+    string name = 1;
+    optional int32 status = 2;
+    optional string remark = 3;
+}
+
+message UpdateBankByAdmin {
+    int32 id = 1;
+    optional string name = 2;
+    optional int32 status = 3;
+    optional string remark = 4;
+}
+
+message BankMaintainItem {
+    repeated string maintain_cycle = 1;
+    optional string maintain_start = 2;
+    optional string maintain_end = 3;
+}
+
+message UpdateBankByOpe {
+    int32 bk_id = 1;
+    optional int32 status = 2;
+    optional int32 maintain = 3;
+    BankMaintainItemList maintainItem = 4;
+    optional string remark = 5;
+}
+
+message BankItem {
+    int32 bkid = 1;
+    string name = 2;
+    bool status = 3;
+    bool maintain = 4;
+    repeated BankMaintainItem maintainItem = 5;
+    string remark = 6;
+}
+
+message BankItemByAdmin {
+    int32 id = 1;
+    string name = 2;
+    bool status = 3;
+    string remark = 4;
+}
+
+message BankList {
+    repeated BankItemByAdmin data = 1;
+    int32 total = 2;
+}
+
+message BankListByOpe {
+    repeated BankItem data = 1;
+    int32 total = 2;
+}
+
+message BkList {
+    repeated Bk data = 1;
+    int32 total = 2;
+}
+
+message Bk{
+    int32 id = 1;
+    string name = 2;
+}
+
+message BankSearch {
+    optional string name = 1;
+    optional int32 status = 2;
+    int32 page = 3;
+    int32 limit = 4;
+}
+
+message BankId {
+    int32 id = 1;
+}
+
+message MaintainItem {
+    int32 hallId = 1;
+    string hallName = 2;
+    int32 maintainStartTime = 3;
+    int32 maintainEndTime = 4;
+    string maintainMsg = 5;
+}
+
+message MaintainItemResponse {
+    int32 code = 1;
+    string msg = 2;
+    MaintainItem data = 4;
+}
+
+message MaintainList {
+    int32 code = 1;
+    string msg = 2;
+    message MaintainListItem {
+        repeated MaintainItem Item = 1;
+        int32 total = 2;
+    }
+    MaintainListItem data = 3;
+}
+
+message maintainSearch {
+    optional string hallName = 1;
+    optional int32 startTime = 2;
+    optional int32 endTime = 3;
+    int32 page = 4;
+    int32 limit = 5;
+}
+
+message CreateMaintainRequest {
+    repeated int32 hallId = 1;
+    int32 startTime = 2;
+    int32 endTime = 3;
+    string maintainMsg = 4;
+}
+
+message UpdateMaintainRequest {
+    int32 hallId = 1;
+    int32 startTime = 2;
+    int32 endTime = 3;
+    string maintainMsg = 5;
+}
+
+message DeleteMaintainRequest {
+    repeated int32 hallId = 1;
+}
+
+message EmergencyMaintain {
+    int32 startTime = 1;
+    int32 endTime = 2;
+    string maintainMsg = 3;
+}
+
+message MerchantListSearch {
+    optional string agAccount = 1;
+    optional bool agStatus = 2;
+    optional string merchantAccount = 3;
+    optional bool merchantStatus = 4;
+    int32 page = 5;
+    int32 limit = 6;
+    optional string m_name = 7;
+    optional string m_addres = 8;
+}
+
+message MerchantListSearchResponse {
+    repeated MerchantListSearchItem mcListItem = 1;
+    double totalBalance = 5;
+    double totalFrozen = 6;
+    double totalSuccessRate = 7;
+    int32 total = 8;
+}
+
+message MerchantListSearchItem {
+    string name = 1;
+    string account =2;              //商戶號
+    int32 accountStatus = 3;        //帳號狀態
+    int32 lastLoginTime = 4;        //最後登入時間
+    int32 currentLoginTime = 5;     //本次登入時間
+    string agAccount =6;            //代理號
+    string agName = 7;              //代理名稱
+    double riskMoney = 8;            //風險資金
+    double balance = 9;              //餘額
+    double successRate = 10;          //成功率
+    string remark = 11;
+    string lastLoginIp = 12;        //上次登入ip
+    string currentLoginIp = 13;     //本次登入ip
+    string uuid = 14;
+    int32 createTime = 15;          //創建時間
+    string m_name = 16;             //商戶盤口名稱
+    string m_addres = 17;           //商戶盤口網址
+}
+
+message AddBankCardParams {
+    string name = 1;
+    double maxLimit = 2;
+    int32 series = 3;//渠道系列
+    optional string remark = 4;
+    optional int32 bkid = 5;
+    optional string bkname = 6;
+    optional string cardNumber = 7;//帳號 卡號 地址都放此欄位
+    optional string qrcodr = 8;//Qrcode base64
+}
+
+message UpdateBankCardParams {
+    int32 id = 1;
+    double maxLimit = 2;
+    optional string remark = 3;
+}
+
+message ChangeBankCardStatusParams {
+    int32 id = 1;
+    optional int32 status = 2;
+}
+
+message BankCardByChannel {
+    optional int32 series = 1;//根據渠道系列去查詢
+    int32 type = 2;//1:代收 2:代付
+    optional int32 status = 3;//0:停用 1:啟用 2:關閉
+}
+
+message BankCardByBeeList {
+    repeated BankCardByBee data = 1;
+    int32 total = 2;
+}
+
+message BankCardByBee {
+    int32 id = 1;
+    string name = 2;
+    int32 bkId = 3;
+    string subBank = 4;
+    string number = 5;
+    string remark = 6;
+    int32 colStatus = 7;//代收狀態
+    int32 createTime = 8;
+    bool priority = 9;//是否優先
+    double maxLimit = 10;//最大限額
+    int32 runCount = 11;//出貨次數
+    int32 runLastTime = 12;//上次出貨時間
+    int32 pid = 13;//渠道ID
+    int32 series = 14;//渠道系列
+    int32 type = 15;//渠道類型
+    int32 paymentName = 16;//渠道名稱
+    int32 payStatus = 17;//代付狀態
+}
+
+message GetBankCardListByBeeItem {
+    int32 id = 1;
+    int32 pid = 2;//渠道ID
+    int32 series = 3;//渠道系列
+    int32 type = 4;//渠道類型
+    string paymentName = 5;//渠道名稱
+    string name = 6;
+    int32 bkId = 7;
+    string subBank = 8;
+    string number = 9;
+    int32 colStatus = 10;
+    double maxLimit = 11;//最大限額
+    double todayTotal = 12;//總限額
+    double successRate = 13;//成功率
+    int32 cashCardPoolId = 14;//資金卡池ID
+    int32 payCardPoolId = 15;//出款卡池ID
+    string qrcodeImage = 16;//Qrcode base64
+    bool priority = 17;//是否優先
+    int32 payStatus = 18;//代付狀態
+    string bankName = 19;//銀行名稱
+    string remark = 20;//備註
+    int32 createTime = 21; //開卡時間
+}
+
+message GetBankCardListByBeeResponse {
+    repeated GetBankCardListByBeeItem data = 1;
+    int32 total = 2;
+}
+
+message EditBeeLevelParams {
+    string uuid = 1;
+    int32 lid = 2;
+}
+
+message OperatorInfo {
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    string mail = 4;
+    bool loginStatus = 5;
+    string remark = 7;
+    int32 status = 8;
+    bool OptPasswordStatus = 9;
+    int32 pgId = 10;
+    string pgName = 11;
+    bool googleToken = 12;
+    int32 shift = 13;
+    double balance = 14;
+}
+
+message SetDirectAccountSalaryParams {
+    string uuid = 1;
+    repeated Salary salary = 2;
+}
+
+message CommonSalary {
+    repeated Salary salary = 1;
+}
+
+message Salary {
+    int32 todayCollection = 1;
+    int32 todayRunCount = 2;
+    Rate reward = 3;
+    int32 Index = 4;
+}
+
+message DirectAccountList {
+    repeated DirectAccountListItem data = 1;
+    int32 total = 2;
+}
+
+message DirectAccountListItem {
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    bool setPaymentStatus = 4;
+}
+
+message DirectAccountCount {
+    int32 count = 1;
+}
+
+message DirectAccountSalary {
+   repeated Salary salary = 1;
+}
+
+message UserAccountAndUuidItem {
+    string uuid = 1;
+    string account = 2;
+    string remark = 3;
+}
+
+message UserAccountAndUuidList {
+    repeated UserAccountAndUuidItem data = 1;
+}
+
+message ChangeBankCardPoolRequest {
+    string uuid = 1;
+    repeated ChangeBankCardPoolItam cashCardItem = 2;
+    optional int32 payCardPoolId = 3;
+}
+
+message ChangeBankCardPoolItam {
+    int32 bcid = 1;
+    optional int32 cashcardPoolId = 2;
+}
+
+message EditBeeBankCardRequest {
+    string uuid = 1;
+    int32 bcid = 2;
+    optional int32 Series = 3;
+    optional string name = 4;
+    optional int32 bkId = 5;
+    optional string subBank = 6;
+    optional string number = 7;
+    optional double maxLimit = 8;
+    optional int32 status = 9;
+    optional string remark = 10;
+    optional string qr = 11;
+}
+
+message ChangeBeeBankCardStatusRequest {
+    string account = 1;
+    int32 bcid = 2;
+    optional int32 status = 3;
+    int32 type = 4;
+}
+
+message BeeAccountStatisticsInfo {
+    BeeAccountStatisticsInfoItem main = 1;
+    repeated BeeAccountStatisticsInfoItem sub = 2;
+    double todaySuccessRate = 3;
+}
+
+message BeeAccountStatisticsInfoItem {
+    string uuid = 1;
+    string account = 2;
+    double collectionsAmount = 3;//代收總額
+    int32 collectionsCount = 4;//代收筆數
+    double paymentsAmount = 5;//代付總額
+    int32 paymentsCount = 6;//代付筆數
+}
+
+message TransferBeeBankCardRequest {
+    int32 bankCardId = 1; // 要轉移的銀行卡ID
+    string bankCardToTransfer = 2; // 要轉移的銀行卡帳號
+    string fromBeeUuid = 3; // 來源蜜蜂UUID
+    string toBeeUuid = 4; // 目標蜜蜂UUID
+}
+
+message Activity{
+    string name = 1;
+    optional int32 status = 2;
+    int32 startDate = 3;
+    int32 endDate = 4;
+    repeated string cycle = 5;
+    int32 accumulatedDays = 6;
+    string startTime = 7;
+    string endTime = 8;
+    repeated string beeList = 9;
+    int32 rewardType = 10; //1=比例加成,2=跑量加成,3=訂單數加成
+    repeated int32 payMent = 11;//交易渠道
+    repeated ActivityReward activityReward = 12;//訂單條件
+    string content = 13;//活動內容
+    string remark = 14;//活動備註
+}
+
+message UpdateActivity{
+    string name = 1;
+    optional int32 status = 2;
+    int32 startDate = 3;
+    int32 endDate = 4;
+    repeated string cycle = 5;
+    int32 accumulatedDays = 6;
+    string startTime = 7;
+    string endTime = 8;
+    repeated string beeList = 9;
+    int32 rewardType = 10;
+    repeated int32 payMent = 11;//交易渠道
+    repeated ActivityReward activityReward = 12;//訂單條件
+    int32 id = 13;
+    string content = 14;//活動內容
+    string remark = 15;//活動備註
+}
+
+message ActivityReward{
+    OrderCondition orderCondition = 1;
+    OrderReward orderReward = 2;
+}
+
+message OrderCondition {
+    optional OrderGoldRange goldRange = 1;
+    optional int32 OrderCount = 2;
+    optional int32 OrderTotalAmount = 3; 
+}
+
+message OrderGoldRange {
+    optional int32 min = 1;
+    optional int32 max = 2;
+}
+
+message OrderReward {
+    double portion = 1; //比例
+    int32 coin = 2; //元
+    int32 maxCount = 3;//上限次數
+}
+
+message BackActivityList {
+    message BackActivityItemList {
+        repeated BackActivityItem items = 1;
+    }
+    map<int32,BackActivityItemList>  data = 1;
+}
+
+message BackActivityItem {
+    int32 id = 1;
+    string name = 2;
+    int32 status = 3;
+    int32 startDate = 4;
+    int32 endDate = 5;
+    repeated string cycle = 6;
+    int32 accumulatedDays = 7;
+    string startTime = 8;
+    string endTime = 9;
+    repeated string beeList = 10;
+    int32 rewardType = 11;
+    repeated string payMent = 12;//交易渠道
+    repeated ActivityReward activityReward = 13;//訂單條件
+    int32 createTime = 14;
+    repeated string BlackBeeList = 15;
+    int32 hallId = 16;
+}
+
+message ActivityList{
+    repeated ActivityItem data = 1;
+    int32 total = 2;
+}
+
+message ActivityItem{
+    int32 id = 1;
+    string name = 2;
+    int32 status = 3;
+    int32 startDate = 4;
+    int32 endDate = 5;
+    repeated string cycle = 6;
+    int32 accumulatedDays = 7;
+    string startTime = 8;
+    string endTime = 9;
+    repeated string beeList = 10;
+    int32 rewardType = 11;
+    repeated int32 payMent = 12;//交易渠道
+    repeated ActivityReward activityReward = 13;//訂單條件
+    int32 createTime = 14;
+    string content = 15;//活動內容
+    string remark = 16;//活動備註
+}
+
+message ActivityBlack {
+    string beeAccount = 1;
+    optional int32 activityId = 2;
+    int32 type = 3;//1 = 個人 2 = 全部
+}
+
+message ActivityBlackList {
+    repeated ActivityBlackItam data = 1;
+}
+
+message ActivityBlackItam {
+    int32 id = 1;
+    string beeAccount = 2;
+    int32 role = 3;
+    int32 type = 4;
+    int32 createTime = 5;
+    string operateAccount = 6;
+}
+
+message id {
+    optional int32 id = 1;
+}
+
+message Md5Pwd {
+    string md5 = 1;
+}
+
+message CashSettings {
+    optional int32 bee_daily_withdraw_limit = 1;
+    optional int32 bee_single_withdraw_limit = 2;
+    optional int32 bee_single_withdraw_min = 3;
+    optional double bee_unpaid_withdraw_fee = 4;
+    optional double bee_paid_withdraw_fee = 5;
+    optional int32 stop_pay_time = 6;
+    optional int32 match_order_valid_time = 7;
+    optional int32 match_withdraw_order_valid_time = 8;
+    optional int32 withdraw_order_valid_time = 9;
+    optional double bee_refund_reward = 10;
+    optional int32 bee_refund_reward_coin = 11;
+    optional double platform_withdraw_fee = 12;
+}
+
+message hallAndUuid {
+    int32 hallId = 1;
+    string uuid = 2;
+}
+
+message hallAndAccount {
+    int32 hallId = 1;
+    string Account = 2;
+    optional bool check_status = 3;  // 新增參數，用來判斷是否檢查 status
+}
+
+message UpdateBalanceParams {
+    int32 hallId = 1;//若只有hall有數值 uuid & role沒有數值時，則為該hall增加餘額
+    string uuid = 2;
+    int32 role = 3;
+    double value = 4; //增加為正數，減少為負數
+    string orderId = 5;
+    string remark = 6;
+}
+
+message CashAndGlobalSetting {
+    CashSettings cashSettings = 1;
+    GlobalSetting globalSetting = 2;
+}
+
+message DeleteBlackParams {
+    int32 id = 1;
+}
+
+message CreateCollectionLimitationParams {
+    string beeAccount = 1;
+    double limit = 2;
+    int32 type = 3;
+}
+
+message UpdateCollectionLimitationParams {
+    int32 id = 1;
+    optional string beeAccount = 2;
+    optional double limit = 3;
+    optional int32 type = 4;
+}
+
+message CollectionLimitationItem {
+    int32 id = 1;
+    string beeAccount = 2;
+    double limit = 3;
+    int32 type = 4;
+    string name = 5;
+}
+
+message CollectionLimitationList {
+    repeated CollectionLimitationItem data = 1;
+    int32 total = 2;
+}
+
+message UserInfoBySid {
+    BeeDetailByback bee = 1;
+    MerchantDetailInfo merchant = 2;
+    AgDetailInfo agent = 3;
+    OperatorInfo operator = 4;
+    int32 hallId = 5;
+    map<string, int32> permissions = 6;
+    string city = 7;
+    string province = 8;
+}
+
+message Sid {
+    string sid = 1;
+}
+
+message BeeDetailByback {
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    double balance = 4;
+    double margin = 5;
+    double freezeMoney = 6;
+    string Remark = 7;
+    string blockRemark = 8;
+    string loginPwd = 9;
+    string invitationCode = 10;
+    string phone = 11;
+    string mail = 12;
+    string wechat = 13;
+    string skype = 14;
+    bool isFrezzed = 15;
+    int32 freezenTime = 16;
+    map<string,int32> permisionGroup = 17;
+    int32 OperatorNumber = 18;
+    bool otpStatus = 19;
+    repeated GetBankCardListByBeeItem bankCard = 20;
+    bool sub = 21;
+    string mainAccount = 22;
+    string mainUuid = 23;
+    string mainName = 24;
+    int32 colCountLimit = 25;
+    int32 Lid = 26;
+    int32 PayCardPoolId = 27;
+}
+
+message PrevAndRateListByBee {
+    map<string,PrevAndRateItemByBee> data = 1;
+}
+
+message PrevAndRateListByAg {
+    map<string,PrevAndRateItemByAg> data = 1;
+}
+
+message PrevAndRateItemByAg {
+    map<string, PaymentRate> rate = 1;
+    string uuid = 2;
+    string account = 3;
+    string name = 4;
+    string prevUuid = 5;
+}
+
+message PrevAndRateItemByBee {
+    map<string, Rate> rate = 1;
+    string uuid = 2;
+    string account = 3;
+    string name = 4;
+    string prevUuid = 5;
+    bool sub = 6;
+    string subAccount = 7;
+    string subUuid = 8;
+    string subName = 9;
+}
+
+message HallBalance {
+    double balance = 1;
+}
+
+message transferCardSearch {
+    int32 type = 1; // 1:代收 2:代付
+    optional string userAccount = 2;
+    optional string name = 3;
+    optional string bankCardNumber = 4;
+    optional int32 series = 5;
+    optional int32 status = 6; // 0:停用 1:啟用 2:關閉
+    int32 cid = 7;
+    int32 page = 8;
+    int32 limit = 9;
+    optional string bankName = 10;
+}
+
+message transferCardItem {
+    int32 bcid = 1;
+    string userAccount = 2;
+    string name = 3;
+    string bankName = 4;
+    string bankCardNumber = 5;
+    int32 series = 6;
+    collectCardItem collectCard = 7;
+    payCardItem payCard = 8;
+    int32 createTime =9;
+}
+
+message collectCardItem {
+    double todayTotal = 1;
+    double todayMaxLimit = 2;
+    string qrcode = 3;
+    int32 status = 4;
+}
+
+message payCardItem {
+    int32 payNumber = 1;
+    double TotalAmount = 2;
+    int32 status = 3;
+}
+
+message transferCardList {
+    repeated transferCardItem data = 1;
+    int32 total = 2;
+}
+
+message ActionResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    int32 actionCode = 4;
+}
+
+message LoginActionResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    message LoginAction {
+        string sid = 1;
+        int32 actionCode = 2;
+    }
+    LoginAction Data = 4;
+
+}
+
+message checkOtpOrMailCodeParams {
+    string sid = 1;
+    string code = 2;
+    int32 type = 3;
+    int32 actioncode = 4;
+} 
+
+message SendCheckCode {
+    int32 type = 1;
+    optional string account = 2;
+    optional double gold = 3;
+}
+
+message UpdateBalanceResponse {
+    bool status = 1;
+    string msg = 2;
+    int32 code = 3;
+    double afterBalance = 4;
+    double beforeBalance = 5;
+} 
+
+message hallAndUuidAndRole {
+    int32 hallId = 1;
+    string uuid = 2;
+    int32 role = 3;
+}
+
+message UserBalance {
+    double balance = 1;
+}
+
+message UserAllBalance {
+    double balance = 1;
+    double freezeBalance = 2;
+}
+
+message InitInput {
+    string device = 1;
+    string appName = 2;
+}
+
+message InitReponse {
+    string wsUrl = 1;
+    string wsToken = 2;
+    int32 actionCode = 3;
+    bool IsSub = 4;
+    bool IsDirect = 5; //是否為直屬蜜蜂
+    string Uuid = 6;
+    string MainUuid = 7;
+    int32 IdleLogoutTime = 8;
+}
+
+message HallAndBankId {
+    int32 hallId = 1;
+    int32 bankId = 2;
+}
+
+message BankReturn {
+    string name = 1;
+    bool status = 2;
+    bool maintain = 3;
+}
+
+message InviteCodeAndRate {
+    string inviteCode = 1;
+    map<string, Rate> rate = 2;
+}
+
+message RateBySeries {
+    int32 series = 1;
+    int32 type = 2;
+}
+
+message MerRate{ 
+    map<string, PaymentRate> Mer = 1;
+}
+
+message AgRate{ 
+    map<string, PaymentRate> Ag = 1;
+}
+
+message CollectionLimitationByBack {
+    CollectionLimitItem person = 1;
+    CollectionLimitItem team = 2;
+}
+
+message CollectionLimitItem {
+    double limit = 1;
+}
+
+message MerchantDetailList {
+   repeated MerchantDetailInfo data = 1;
+}
+
+message HallBankUrlList{
+    repeated string data = 1;
+}
+
+message GetRateListByAgSerach {
+    optional int32 role = 1;
+    optional string account = 2;
+    message Payment{
+        int32 series = 1;
+        int32 type = 2;
+    }
+    optional Payment payment = 3;
+}
+
+message GetRateListByAgItem {
+    int32 role = 1;
+    string account = 2;
+    map<string, PaymentRate> PrevRate = 3;
+    map<string, PaymentRate> DownRate = 4;
+}
+
+message GetRateListByAgResponse {
+    int32 code = 1;
+    string msg = 2;
+    bool status = 3;
+    repeated GetRateListByAgItem data = 4;
+}
+
+message BankCardBlock {
+    string merUuid = 1;
+    string name = 2;
+    int32 lockTime = 3;
+    int32 hallId = 4;
+}
+
+message BankCardBlockResponse {
+    int32 blId = 1;
+}
+
+message UnFreezenMoney {
+    string uuid = 1;
+    int32 role = 2;
+    double money = 3;
+    string remark = 4;
+    string orderID = 5;
+}
+
+message BlackValue {
+    string value = 1;
+    int32 hallId = 2;
+    int32 role = 3;
+    string merUuid = 4;
+}
+
+message BlackReturn {
+    bool result = 1;
+}
+
+message DirectList {
+    repeated DirectItem data = 1;
+}
+
+message DirectItem {
+    string uuid = 1; //直屬蜜蜂ID
+    repeated Salary salary = 2;//工資獎勵
+    repeated string downBees = 3;//下級蜜蜂列表
+    int32 HallId = 4;
+    string account = 5;
+}
+
+message EditBeeColCountParams{
+    int32 colCount = 1;
+}
+
+message ChangeBankCardPriorityParams {
+    int32 bkId = 1;
+    bool priority = 2;
+}
+
+message BeeColCountLimit {
+    int32 colCountLimit = 1;
+}
+
+message WSToken{
+    string wsToken = 1;
+    bool ssl = 2;
+}
+
+message TotalBalance {
+    double totalBalance = 1;
+}
+
+message SignUpCount {
+    int32 count = 1;
+}
+
+message HallAndDateParams {
+    int32 hallId = 1;
+    int32 startTime = 2;
+    int32 endTime = 3;
+}
+
+message AllTotalBalanceReponse {
+    double AgentTotalBalance = 1; //代理總餘額
+    double MerchantTotalBalance = 2; //商戶總餘額
+    double BeeTotalBalance = 3; //蜜蜂總餘額
+    double AgentTotalFrozen = 4; //代理總凍結
+    double MerchantTotalFrozen = 5; //商戶總凍結
+    double BeeTotalFrozen = 6; //蜜蜂總凍結
+    double AgentRealBalance = 7; //代理實際餘額
+    double MerchantRealBalance = 8; //商戶實際餘額
+    double BeeRealBalance = 9; //蜜蜂實際餘額
+}
+
+message GetTotalBigDataParams {
+    optional int32 hallId = 1;
+    int32 startTime = 2;
+    int32 endTime = 3;
+}
+
+message GetTotalBigDataReponse {
+    message TotalBigData {
+        int32 BeeRegisterCount = 1; //蜜蜂註冊數
+        int32 BeeCount = 2; //蜜蜂總人數
+        double BeeBalance = 3; //蜜蜂總餘額
+        double BeeLockAmount = 4; //蜜蜂總凍結
+        int32 AgCount = 5; //代理總人數
+        double AgBalance = 6; //代理總餘額
+        double AgLockAmount = 7; //代理總凍結
+        int32 MerCount = 8; //商戶總人數
+        double MerBalance = 9; //商戶總餘額
+        double MerLockAmount = 10; //商戶總凍結
+        int32 ColBindCount = 11; //綁定銀行卡總數
+        int32 ColBankBindCount = 12; //綁定銀行卡總數
+        int32 ColAliPayBindCount = 13; //綁定支付寶總數
+        int32 ColWechatBindCount = 14; //綁定微信總數
+        int32 ColECNYBindCount = 15; //綁定數字人民幣總數
+        int32 ColTiktokBindCount = 16; //綁定抖音總數
+        int32 ColAliPayUsdtBindCount = 17; //綁定支付宝小荷包總數
+        int32 ColMerAliPayBindCount = 18; //綁定企業支付宝總數
+    }
+    map<int32, TotalBigData> data = 1;
+}
+
+message CheckIsOnlineParams {
+    repeated hallAndUuid Params = 1;
+}
+
+message CheckIsOnlineResponse {
+    repeated string uuids = 1;
+}
+
+message BankCardIsMaintainParams {
+    int32 bkId = 1;
+    int32 hallId = 2;
+}
+
+message BankCardIsMaintainResponse{
+    bool checkResult = 1;
+}
+
+message BeeSubAccountList {
+    repeated string data = 1;
+}
+
+message GetCardPoolStatusParams {
+    int32 hallId = 1;
+    int32 cardPoolId = 2;
+}
+
+message MerUuidAndAccountList {
+    message MerUuidAndAccountAndBalance {
+        string uuid = 1;
+        string account = 2;
+        double balance = 3;
+        string name = 4;
+    }
+    repeated MerUuidAndAccountAndBalance data = 1;
+}
+
+message GetBalanceByRoleAndUuidsParams {
+    repeated string uuids = 1;
+    int32 role = 2;
+}
+
+message GetBalanceByRoleAndUuidsResponse {
+    map<string, double> data = 1;
+}
+
+message GetBeeNextListByUuidParams {
+    string uuid = 1;
+}
+
+ message GetBeeNextListByUuidResponse {
+    message BeeNextListItem {
+        string uuid = 1;
+        string name = 2;
+        string account = 3;
+        repeated string downUuid = 4;
+    }
+    repeated BeeNextListItem data = 1;
+}
+
+message GetPrevAgByMerUuidsResponse {
+    message PrevAgItem {
+        string agUuid = 1;
+        string agAccount = 2;
+        string agName = 3;
+    }
+    map<string,PrevAgItem>  data = 1;
+}
+
+message GetPrevAgByMerUuidsParams {
+    repeated string uuids = 1;
+    int32 hallId = 2;
+}
+
+message GetVersionParams {
+    int32 hallId = 1;
+    string device = 2;
+    string appName = 3;
+}
+
+message GetVersionResponse {
+    message VersionItem {
+        string version = 1;
+        string url = 2;
+        string appName = 3;
+    }
+    int32 code = 1;
+    string msg = 2;
+    VersionItem result = 3;
+}
+
+message UpdateVersionParams {
+    int32 hallId = 1;
+    string device = 2;
+    string version = 3;
+    string url = 4;
+    string appName = 5;
+}
+
+message GetBeeNextSignUpCountByTimeParams {
+    int32 hallId = 1;
+    int32 startTime = 2;
+    int32 endTime = 3;
+    string Uuid = 4;
+}
+
+message GetBeeNextSignUpCountByTimeResponse {
+    int32 count = 1;
+}
+
+message PrevList{
+    message PrevItem{
+        string uuid = 1;
+        string account = 2;
+    }
+    map<string,PrevItem> data = 1;
+    int32 code = 2;
+    string msg = 3;
+}
+
+message GetBeeTopListResponse {
+    message BeeTopListItem {
+        string uuid = 1;
+        string account = 2;
+        string name = 3;
+        double balance = 4;
+    }
+    repeated BeeTopListItem data = 1;
+}
+
+message GetBeeNextUuidsByUuidParams {
+    string uuid = 1;
+    int32 hallId = 2;
+}
+
+message GetBeeNextUuidsByUuidResponse {
+    repeated string data = 1;
+}
+message UserNameItem {
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    string remark = 4;
+    int32 level = 5;
+}
+
+message UserNameList {
+    map<string,UserNameItem> operator = 1;
+    map<string,UserNameItem> agent = 2;
+    map<string,UserNameItem> merchant = 3;
+    map<string,UserNameItem> bee = 4;
+}
+
+message UserNameListResponse {
+    int32 code = 1;
+    string msg = 2;
+    UserNameList data = 3;
+}
+
+message GetUserNameListRequest {
+    optional int32 role = 1;
+}
+
+message GetAllBeeUserBalanceReponse {
+    message BeeUserBalanceItem {
+        string account = 1;
+        double balance = 2;
+        string name = 3;
+        string remark = 4;
+    }
+    repeated BeeUserBalanceItem data = 1;
+    int32 code = 2;
+    string msg = 3;
+}
+
+message GetAllBeeUserBalanceRequest {
+    string date = 1;
+}
+
+message GetMerUuidAndAccountByHallRequest {
+    int32 hallId = 1;
+    string date = 2;
+}
+
+message GetLastBalanceByDateAndUuidsParams {
+    repeated string uuids = 1;
+    int32 role = 2;
+    string date = 3;
+}
+
+message GetLastBalanceByDateAndUuidsResponse {
+    map<string, double> data = 1;
+    int32 code = 2;
+    string msg = 3;
+}
+
+message UpdateBeeRateByBackParams {
+    string account = 1;
+    map<string, Rate> rate = 2;
+    int32 hallId = 3;
+}
+
+message BankCardByBcIdParams {
+    int32 bcId = 1;
+}
+
+message GetBankCardByBcIdResponse {
+    int32 bcId = 1;
+    string name = 2;
+    string number = 3;
+    string qrCodeImg = 4;
+}
+
+message GetBeeRealBalanceByUuidParams {
+    string uuid = 1;
+}
+
+message GetBeeRealBalanceByUuidResponse {
+    double balance = 1;
+}
+
+message GetAgDownListByUuidParams {
+    string agUuid = 1;
+    int32 hallId = 2;
+}
+
+message GetAgDownListByUuid {
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    repeated GetAgDownListByUuid down = 4;
+}
+
+message GetAgDownListByUuidResponse {
+    GetAgDownListByUuid data = 1;
+}
+
+message GetMerListByAgUuidParams {
+    string agUuid = 1;
+}
+
+message GetMerListByAgUuidResponse {
+    repeated string uuids = 1;
+}
+
+message GetAllHallListReponse {
+    repeated int32 data = 1;
+}
+
+message ChangeRateToZeroForAgMerRequest {
+    repeated string payment = 1;
+    int32 hallId = 2;
+}
+
+message CheckBlackByCollectRequest {
+    string cardName = 1;
+    string cardNumber = 2;
+    int32 bankId = 3;
+    int32 hallId = 4;
+    string merUuid = 5;
+}
+
+message GetAllUserByHallAndRoleRequest {
+    int32 hallId = 1;
+    int32 role = 2;
+}
+
+message UserList {
+    repeated UserListItem data = 1;
+}
+
+message UserListItem {
+    string uuid = 1;
+    string account = 2;
+    string name = 3;
+    double balance = 4;
+}
+
+message LevelByBeeUuidItem {
+    map<string, LevelColItem> levelCol = 1;
+    double PaymentMinLimit = 2; // 代付最低
+    double PaymentMaxLimit = 3; // 代付最高
+    int32 OrderMatchTime = 4; // 訂單匹配時間 分
+    int32 PaymentFreezeTime = 5; // 代付點數凍結時間 分
+    string ColCountLimit = 9; //層級代收上限
+    int32 Priority = 10; //是否優先
+}
+
+message CheckIsSameSystemRequest {
+    string currentUuid = 1;
+    string targetUuid = 2;
+    int32 hallId = 3;
+}
+
+message CheckIsSameSystemResponse {
+    bool isSameSystem = 1;
+}
+
+message CreatePayLimitationParams {
+    string beeAccount = 1;
+    double limit = 2;
+    int32 type = 3;
+}
+
+message PayLimitationItem {
+    int32 id = 1;
+    string beeAccount = 2;
+    double limit = 3;
+    int32 type = 4;
+    string name = 5;
+}
+
+message PayLimitationList {
+    repeated PayLimitationItem data = 1;
+    int32 total = 2;
+}
+
+message UpdatePayLimitationParams {
+    int32 id = 1;
+    optional string beeAccount = 2;
+    optional double limit = 3;
+    optional int32 type = 4;
+}
+
+message PayLimitationByBack {
+    PayLimitItemByBack person = 1;
+    PayLimitItemByBack team = 2;
+}
+
+message PayLimitItemByBack {
+    double limit = 1;
+}
+
+message ChangeAgentPrevRequest{
+    string Account = 1;       //被移桶帳號
+    string newPrevAccount = 2;//新上層帳號
+}
+
+message GetChangeAgentPrevInfoResponse{
+    ChangeAgentPrevInfoItem agent = 1;          //移桶帳號
+    ChangeAgentPrevInfoItem newBoss = 2;      //被移桶帳號 新上級
+    bool status = 3;
+    string msg = 4;
+    int32 code = 5;
+}
+
+message ChangeAgentPrevInfoItem {
+    string uuid = 1;
+    string account = 2;
+    string prevAccount = 3;          //上層帳號
+    map<string, PaymentRate> rate = 4;
+    int32 underAccountNum = 5;     //下級數量
+}
+
+message agPaymentRate {
+    map<string, Rate> rate = 1;
+}
+
+message ActivitySearchParams {
+    optional string activityName = 1;  // 活動名稱(模糊搜尋)
+    optional int32 status = 2; // 活動狀態
+    optional int32 startDate = 3; // 開始日期
+    optional int32 endDate = 4; // 結束日期
+    optional int32 rewardType = 5; // 獎勵類型 1=比例加成,2=跑量加成,3=訂單數加成
+    optional string Content = 6; // 活動內容(模糊搜尋)
+    optional string Remark = 7; // 活動備註(模糊搜尋)
+    optional string beeList = 8; // 蜜蜂帳號(模糊搜尋)
+    int32 page = 9; // 頁碼
+    int32 limit = 10; // 每頁筆數
+}
+
+message SearchActivityResponse {
+    int32 code = 1;
+    string msg = 2;
+    repeated ActivityItem data = 3;
+    int32 totalCount = 4;
+}
+
+message UpdateFreezeMoneyRemarkParams {
+    optional string remark = 1;
+    int32 id = 2;
+}
+
+message MerchantRecordListResponse {
+    message MerchantRecordItem {
+        string uuid = 1;
+        string account = 2;
+        string name = 3;
+        string sub = 4;
+        int32 hall_id = 5;
+        double status = 6;
+        string md5 = 7;
+        repeated string pay_ip = 8;
+        repeated string api_ip = 10;
+        int32 created_at = 11;
+        int32 updated_at = 12;
+    }
+    repeated MerchantRecordItem data = 1;
+}
+
+service usainService {
+    //不需驗證session 只有蜜蜂、總控、運營員、商戶、代理端口登入及蜜蜂端口註冊
+    //總控後台功能列表 ---------------------------
+    //管理員
+    rpc AdminSignUp(AdminSignUpRequest) returns (returnResponse) {};//新增總控管理員
+    rpc GetAdminList(AdminListSearch) returns (AdminList) {}; // 取得總控管理員列表 
+    rpc UpdateAdminInfo(EditAdminInfo) returns (returnResponse) {};//修改管理員資訊 
+    rpc GetAdminInfo(Uuid) returns (AdminInfo) {}; // 取得總控管理員資訊 
+    rpc DeleteAdmin(Uuid) returns (returnResponse) {};//刪除管理員
+    rpc AdminLogin(LoginRequest) returns (LoginActionResponse) {}; //總控登入，只有蜜蜂端口不需檢查ip
+
+    //系統商
+    rpc GetHallList(HallListSearch) returns (HallList) {}; //取得系統商列表
+    rpc CreateSystemAccount(SystemAccount) returns(returnResponse) {}; //產生建立系統商帳號
+    rpc EditHallDomain(AdminEditHallDomain) returns (returnResponse) {}; //修改域名
+    rpc EditHallLoginIp(AdminEditHallLoginIp) returns (returnResponse) {}; //修改登入IP 雖說改Hall 實際上改的是運營員登入IP
+    rpc EditHallInfo(EditSystemAccount) returns (returnResponse) {}; //修改系統商資訊
+    rpc GetHallInfo(HallId) returns (SystemAccount) {}; //取得系統商資訊
+    rpc GetHallDomain(HallId) returns (HallDomain) {}; //取得系統商域名
+    rpc GetHallLoginIp(HallId) returns (HallLoginIp) {}; //取得系統商登入IP
+
+    //大數據
+    rpc GetBigDataList(BigDataSearch) returns (BigDataList) {}; //取得大數據列表
+
+    //銀行設定
+    rpc GetBankInfo(BankId) returns (BankItemByAdmin) {}; //取得銀行資訊
+    rpc GetBkList(EmptyRequest) returns (BkList) {}; //取得銀行列表只有名稱、ID
+    rpc CreateBank(CreateBankByAdmin) returns (returnResponse) {}; //新增銀行
+    rpc UpdateBank(UpdateBankByAdmin) returns (returnResponse) {}; //修改銀行資訊
+    rpc GetBankList(BankSearch) returns (BankList) {}; //取得銀行列表
+
+    //維護中心
+    rpc GetMaintainList(maintainSearch) returns (MaintainList) {}; //取得維護列表
+    rpc CreateMaintain(CreateMaintainRequest) returns (returnResponse) {}; //新增維護 單一
+    rpc UpdateMaintain(UpdateMaintainRequest) returns (returnResponse) {}; //修改維護 單一
+    rpc DeleteMaintain(DeleteMaintainRequest) returns (returnResponse) {}; //撤除維護
+    rpc GetMaintainInfo(HallId) returns (MaintainItemResponse) {}; //取得維護資訊
+
+    //緊急大維護
+    rpc CreateEmergencyMaintain(EmergencyMaintain) returns (returnResponse) {}; //新增緊急大維護
+    rpc UpdateEmergencyMaintain(EmergencyMaintain) returns (returnResponse) {}; //修改緊急大維護
+    rpc DeleteEmergencyMaintain(EmptyRequest) returns (returnResponse) {}; //撤除緊急大維護
+    
+    //其他
+    rpc ResetGoogleToken(Uuid) returns (returnResponse) {}; //刪除Google Token 
+    
+    //運營員後台功能列表 ---------------------------
+    //蜜蜂
+    rpc ChangeBeePrev(ChangeBeePrevRequest) returns(returnResponse) {}; //帳號移桶 By蜜蜂
+    rpc GetChangeBeePrevInfo(ChangeBeePrevRequest) returns(GetChangeBeePrevInfoResponse) {}; //帳號移桶查詢
+    rpc EditBeeInfo(BeeEditRequest) returns(BeeUserInfo) {}; //修改蜜蜂資訊
+    rpc BeeSignUp(BeeSignUpParams) returns (returnResponse) {};//新增蜜蜂
+    rpc GetBeeDetail(BeeDetailRequest) returns(BeeDetailResponse) {}; //取得蜜蜂詳細資訊
+    rpc GetBeeList(BeeListRequest) returns (BeeListResponse) {}; //取得蜜蜂列表
+    rpc ResetBeeInviteCode(ResetBeeInviteCodeRequest) returns(returnResponse) {}; //重置蜜蜂邀請碼
+    rpc GetBeeAccountStatisticsInfo(Uuid) returns (BeeAccountStatisticsInfo) {}; //取得蜜蜂帳戶統計資訊
+    rpc GetAllBeeUserBalance(GetAllBeeUserBalanceRequest) returns (GetAllBeeUserBalanceReponse) {}; //取得全部蜜蜂的餘額
+
+    //蜜蜂代收綁定資訊
+    rpc GetBankCardListByBee (Uuid) returns (GetBankCardListByBeeResponse) {};//取得銀行卡列表By蜜蜂
+    rpc EditBeeBankCard(EditBeeBankCardRequest) returns(returnResponse) {}; //修改蜜蜂銀行卡資訊
+    rpc ChangeBankCardPool(ChangeBankCardPoolRequest) returns(returnResponse) {}; //修改蜜蜂銀行卡卡池
+    rpc TransferBeeBankCard(TransferBeeBankCardRequest) returns(returnResponse) {}; //轉移蜜蜂銀行卡
+
+    //商戶
+    rpc MerchantSignUp(MerchantSignUpRequest) returns (returnResponse) {}; //建立商戶帳號 需驗證操作密碼&Otp
+    rpc EditMerchantInfo(MerchantEditRequest) returns(EditMerchantInfoResponse) {}; //修改商戶資訊
+    rpc GetMerchantSearchList(MerchantListSearch) returns (MerchantListSearchResponse) {}; //取得商戶列表 ->條件搜尋
+    rpc GetMerchantList(EmptyRequest) returns (MerchantListResponse) {}; //取得商戶列表 
+    rpc GetMerchantListByAg(GetMerchantListByAgRequest) returns (MerchantListResponse) {}; //取得代理商商戶列表
+    rpc UpdateMerchantStatus(UpdateMerchantStatusParams) returns(returnResponse) {};//修改商戶狀態
+    rpc CreateMerchantAccount(EmptyRequest) returns(CreateMerchantAccountResponse) {}; //產生一組不存在的商戶帳號
+    rpc GetMerchantInfo(Uuid) returns (MerchantDetailInfo) {};//取得商戶資訊
+
+    //代理
+    rpc GetAgInfo(Uuid) returns(ReturnAgInfoResponse) {}; //取得代理資訊
+    rpc GetAgInfoByAg(Uuid) returns(ReturnAgInfoResponse) {}; //取得代理資訊
+    rpc EditAgInfo(AgEditRequest) returns(returnResponse) {}; //修改代理資訊
+    rpc GetAgList(GetAgListRequest) returns (ReturnAgListResponse) {}; //取得代理列表
+    rpc CreateAgAccount(EmptyRequest) returns(CreateAgAccountResponse) {}; //產生一組不存在的代理帳號
+    rpc AgSignUp(AgSignUpRequest) returns (returnResponse) {}; //建立代理帳號 需驗證操作密碼&Otp
+    rpc GetAgPayLimit(Uuid) returns (AGPayLimit) {};//取得代理提款限制
+    rpc GetAgNameList(EmptyRequest) returns (AgNameListResponse) {};//取得代理名稱列表
+    rpc GetChangeAgentPrevInfo(ChangeAgentPrevRequest) returns(GetChangeAgentPrevInfoResponse) {}; //帳號移桶查詢
+    rpc ChangeAgentPrev(ChangeAgentPrevRequest) returns(returnResponse) {}; //帳號移桶
+
+    //運營
+    rpc OptLogin(LoginRequest) returns (LoginActionResponse) {}; //運營員登入 不需驗證Session
+    rpc GetOptList(GetOptListRequest) returns(GetOptListResponse) {}; //取得運營員資訊
+    rpc EditOptInfo(EditOptRequest) returns(returnResponse) {}; //修改運營員資訊
+    rpc SetOperatorLimit(SetOptLimitRequest) returns(returnResponse) {}; //設置運營員 (登入/操作密碼) 限制
+    rpc ResetOperatorOpePassword(ResetOtpRequest) returns(returnResponse) {}; //重置運營員操作密碼
+    rpc ResetOperatorGoogleToken(ResetOtpRequest) returns(returnResponse) {}; //重置運營員google 驗證
+    rpc ResetOperatorLoginIP(ResetOtpRequest) returns(returnResponse) {}; //重置運營員登入密碼
+    rpc OptSignUp(OptSignUpRequest) returns (returnResponse) {}; //建立運營員帳號 需驗證操作密碼&Otp
+    rpc DelOperator(Uuid) returns(returnResponse) {};//刪除運營員
+    rpc GetOperatorInfo(Uuid) returns(OperatorInfo) {};//取得運營員資訊
+    rpc GetUserNameList(GetUserNameListRequest) returns (UserNameListResponse) {};//取得各層級名稱列表
+
+    //權限
+    rpc CreatePermissionsGroup(CreatePermissionsGroupParams) returns(returnResponse) {};//新增權限群組 需驗證操作密碼&Otp
+    rpc GetPermissionsGroupByPgId(PgIdRequest) returns(PermissionsGroupResponse) {};//取得權限群組 By pgid
+    rpc GetPermissionsGroupList(EmptyRequest) returns(PermissionsGroupListResponse) {};//取得權限群組列表
+    rpc UpdatePermissionsGroup(UpdatePermissionsGroupParams) returns(returnResponse) {};//修改權限群組 需驗證操作密碼&Otp
+    rpc UpdatePermissionsGroupIpList(UpdatePermissionsGroupIpListParams) returns(returnResponse) {};//修改權限群組IP列表 需驗證操作密碼&Otp
+    rpc GetPermissionsIpList(PgIdRequest) returns(PermissionsIpListResponse) {};//取得權限IP列表 
+
+    //層級
+    rpc CreateLevel(CreateLevelParams) returns (returnResponse) {}; //建立層級
+    rpc UpdateLevel(UpdateLevelParams) returns (returnResponse) {}; //修改層級
+    rpc GetLevelList(EmptyRequest) returns(LevelList) {}    //取得層級列表
+    rpc GetLevelListByLid(LevelRequest) returns(levelResp) {}   //取得層級列表 By lid
+    rpc GetBeeLevelList(BeeLevelSearch) returns (BeeLevelSearchResponse) {};//查詢層級蜜蜂 BY 層級
+    rpc EditBeeLevel(EditBeeLevelParams) returns(returnResponse) {}; //修改蜜蜂層級
+    rpc GetLevelListByBee(LevelBeeRequest) returns(levelResp) {};   //取得層級列表 By 蜜蜂帳號
+    
+    //卡池 //type = 1 代收(入款) 2 代付(出款)
+    rpc CreateCardPool(CreateCardPoolParams) returns(returnResponse) {};//建立卡池
+    rpc GetCardPoolDetailList(EmptyRequest) returns(CardPoolListResponse) {};//取得卡池詳細列表
+    rpc StopCardPool(StopCardPoolParams) returns(returnResponse) {};//停用卡池
+    rpc OpenCardPool(StopCardPoolParams) returns(returnResponse) {};//啟用卡池
+    rpc UpdateMerchantCardPool(UpdateMerchantCardPoolParams) returns(returnResponse) {};//修改商戶交易卡池
+    rpc ChangeBeeBankCardStatus(ChangeBeeBankCardStatusRequest) returns(returnResponse) {}; //修改蜜蜂銀行卡狀態 卡池管理用
+    rpc GetBankCardListByCardPool(transferCardSearch) returns(transferCardList) {}; //取得卡池中銀行卡列表
+
+    //交易渠道
+    rpc GetPayment(EmptyRequest) returns(PaymentResponse) {}; //取得交易渠道 給前端顯示費率    
+    rpc CreatePayment(CreatePaymentRequest) returns(payMent) {}; //新增交易渠道
+    rpc UpdatePayment(UpdatePaymentRequest) returns(returnResponse) {};//修改交易渠道
+
+    //黑名單
+    rpc CreateBlack(BlackList) returns(returnResponse) {}; //新增黑名單
+    rpc GetBlackList(SearchBlackList) returns(BlackListResponse) {}; //取得黑名單列表
+    rpc UpdateBlack(UpdateBlackParams) returns(returnResponse) {}; //修改黑名單
+    rpc DeleteBlack(DeleteBlackParams) returns(returnResponse) {}; //刪除黑名單
+
+    //費率
+    rpc CreateRate(RateList) returns(returnRateID) {}; //新增商戶、代理費率 需驗證操作&Otp
+    rpc GetBeeRateByOpe(Uuid) returns(beeRate) {}; //取得蜜蜂費率
+    rpc GetMerOrAgRateByOpe(UuidAndRole) returns(MerAgRate) {}; //取得代理或者商戶費率
+    rpc UpdateBeeRateByOpe(UpdateBeeRate) returns(returnResponse) {}; //修改蜜蜂費率
+    rpc UpdateMerOrAgRateByOpe(UpdateAgOrMerRate) returns(returnResponse) {}; //修改商戶或代理費率
+
+    //凍結
+    rpc FreezeMoneyByRole(FreezenMoney) returns(returnResponse) {}; //凍結、解凍資金
+    rpc GetFreezeMoneyByRole(GetFreezeMoneyByRoleRequest) returns(GetFreezenMoneyResponse) {}; //凍結、解凍資金
+    rpc FreezeMoneyByRoleAccount(FreezeMoneyByRoleAccRequest) returns(returnResponse) {}; //凍結、解凍資金account
+    rpc UpdateFreezeMoneyRemark(UpdateFreezeMoneyRemarkParams) returns(returnResponse) {}; //編輯凍結資金備註
+
+    //紀錄查詢
+    rpc GetLoginIpList(IpSearch) returns(IpList) {};//IP登入位置查詢
+
+    //邀請碼
+    rpc GetInviteCodeList(GetInviteCodeRequest) returns(InviteCodeList) {};//取得邀請碼列表
+    rpc StopInviteCode(StopInviteCodeParams) returns(returnResponse) {} //停用邀請碼
+
+    //全局設定
+    rpc GetGlobalSetting(EmptyRequest) returns(GlobalSetting) {};//取得全局設定
+    rpc UpdateGlobalSetting(UpdateGlobalSettingParams) returns(returnResponse) {};//更新全局設定
+
+    //金流參數設定
+    rpc GetCashSettings(EmptyRequest) returns(CashSettings) {};//取得金流參數設定
+    rpc UpdateCashSettings(CashSettings) returns(returnResponse) {};//更新金流參數設定
+
+    //直屬設定
+    rpc CreateDirectAccount(Account) returns (returnResponse) {};//新增直屬
+    rpc DeleteDirectAccount(Uuid) returns (returnResponse) {};//刪除直屬
+    rpc GetDirectAccountList(EmptyRequest) returns (DirectAccountList) {};//取得直屬列表
+    rpc GetDirectAccountCount(Account) returns (DirectAccountCount) {};//回傳直屬下線人數
+    rpc GetDirectAccountSalary(Uuid) returns (DirectAccountSalary) {};//取得個人工資
+
+    //工資設定
+    rpc SetDirectAccountSalary(SetDirectAccountSalaryParams) returns (returnResponse) {};//設定個人工資
+    rpc SetCommonSalary(CommonSalary) returns (returnResponse) {};//設定共通工資
+    rpc GetCommonSalary(EmptyRequest) returns (CommonSalary) {};//取得共通工資
+
+    //活動設定 有直屬工資就沒有活動獎勵
+    rpc CreateActivity(Activity) returns (returnResponse) {};//新增活動
+    rpc EditActivity(UpdateActivity) returns (returnResponse) {};//修改活動
+    rpc DeleteActivity(id) returns (returnResponse) {};//刪除活動
+    rpc GetActivityList(EmptyRequest) returns (ActivityList) {};//取得活動列表
+    rpc CreateActivityBlack(ActivityBlack) returns (returnResponse) {};//新增活動黑名單
+    rpc GetActivityBlackList(id) returns (ActivityBlackList) {};//活動黑名單列表
+    rpc DeleteActivityBlack(id) returns (returnResponse) {}; //刪除活動黑名單
+
+    //金流代收限制
+    rpc GetCollectionLimitationList(EmptyRequest) returns (CollectionLimitationList) {};//取得代收限制列表
+    rpc DeleteCollectionLimitation(id) returns (returnResponse) {};//刪除代收限制
+    rpc UpdateCollectionLimitation(UpdateCollectionLimitationParams) returns (returnResponse) {};//修改代收限制
+    rpc CreateCollectionLimitation(CreateCollectionLimitationParams) returns (returnResponse) {};//新增代收限制
+
+    //金流代付限制
+    rpc CreatePayLimitation(CreatePayLimitationParams) returns (returnResponse) {};//新增代付限制
+    rpc GetPayLimitationList(EmptyRequest) returns (PayLimitationList) {};//取得代付限制列表
+    rpc UpdatePayLimitation(UpdatePayLimitationParams) returns (returnResponse) {};//修改代付限制
+    rpc DeletePayLimitation(id) returns (returnResponse) {};//刪除代付限制
+
+    //運營員銀行維護設定
+    rpc UpdateOpeBank(UpdateBankByOpe) returns (returnResponse) {}; //修改銀行資訊
+    rpc GetOpeBankList(BankSearch) returns (BankListByOpe) {}; //取得銀行列表
+    rpc GetOpeBankInfo(BankId) returns (BankItem) {}; //取得銀行資訊
+
+    //後台共通
+    rpc GetUserAccountAndUuid(EmptyRequest) returns (UserAccountAndUuidList) {};//取得使用者帳號及uuid
+    rpc GetPrevListByUuid(Uuid) returns (PrevList) {};//取得上層列表
+    rpc GetAgentAccountAndUuid(EmptyRequest) returns (UserAccountAndUuidList) {};//取得代理帳號及uuid
+    rpc GetBeeHasSubAccountAndUuid(EmptyRequest) returns (UserAccountAndUuidList) {};//取得蜜蜂包含子帳號的帳號及uuid
+
+
+    //商戶後台功能列表---------------------------
+    //商戶
+    rpc MerchantLogin(LoginRequest) returns (LoginActionResponse) {};//商戶登入
+    rpc GetMerWhiteIpList(EmptyRequest) returns(merchantIPList) {}//商戶白名單查詢
+    rpc GetMerSubWhiteIpList(Uuid) returns(merchantIPList) {}//商戶白名單查詢
+    rpc EditMerchantIpList(UpdatemerchantIPList) returns(returnResponse) {};//修改商戶IP白名單
+    rpc GetMerchantSubInfo(Uuid) returns (MerchantInfo) {};//取得商戶資訊
+    rpc AddMerchantSubAccount(MerchantSubAccount) returns (returnResponse) {};//新增商戶子帳號
+    rpc EditMerchantSubAccount(EditMerchantSubAccountParams) returns (returnResponse) {};//修改商戶子帳號
+    rpc EditMerchantSubPwd(EditMerchantSubPwdParams) returns (returnResponse) {};//修改商戶子帳號登入密碼
+    rpc DeleteMerchantSubAccount(Uuid) returns (returnResponse) {}; //刪除子帳號
+    rpc GetMerchantSubAccountList(MerchantSubSearch) returns (MerchantSubList) {};//取得商戶子帳號列表
+    rpc GetMerchantRate(EmptyRequest) returns(MerRate) {};//取得商戶費率
+
+    //商戶子帳號重置功能
+    rpc ResetOpePwd(Uuid) returns(returnResponse) {};//重置操作密碼
+    rpc ResetLoginStatus(Uuid) returns(returnResponse) {};//重置登入限制
+    rpc ResetOpePwdStatus(Uuid) returns(returnResponse) {};//重置操作密碼限制
+    rpc ResetOTPPwd(Uuid) returns(returnResponse) {};//重置OTP
+
+    //MD5重置功能 子帳號沒有md5
+    rpc ResetMd5Pwd(Md5Pwd) returns(returnResponse) {};//重置MD5密碼 需驗證MD5 & 操作密碼 & OTP
+    rpc GetMd5Pwd(EmptyRequest) returns(Md5Pwd) {}; //取得商戶md5 只有商戶主帳號有
+
+    //代理後台功能列表---------------------------
+    //代理
+    rpc AgLogin(LoginRequest) returns (LoginActionResponse) {}; //代理登入
+    rpc GetAgWhiteIpList(EmptyRequest) returns(AgentIpList) {}//代理白名單查詢
+    rpc GetAgRate(EmptyRequest) returns(AgRate) {};//取得商戶費率
+    rpc GetRateListByAg(GetRateListByAgSerach) returns (GetRateListByAgResponse) {};//取得代理底下費率列表
+    
+    //蜜蜂前台功能列表---------------------------
+    rpc BeeLogin(LoginRequest) returns (LoginActionResponse) {}; //帳密驗證成功後需驗證信箱
+    rpc BeeSignUpByInviteCode(BeeSignUpByinviteCode) returns (returnResponse) {}; //蜜蜂註冊By邀請碼
+    rpc BeeNextSignUp(BeeNextInfo) returns (ActionResponse) {}; //蜜蜂註冊下級
+    rpc BeeAddSubAccount(BeeSubAccount) returns (ActionResponse) {}; //新增蜜蜂子帳號(操作員)
+    rpc BeeChangeSubAccountStatus(BeeSubChangeStatus) returns (returnResponse) {};//控制操作員狀態
+    rpc BeeGetNextList(BeeNextListSearch) returns (BeeNextList) {}; //取得下級列表 
+    rpc BeeGetSubAccountList(BeeSearch) returns (BeeSubList) {}; //取得操作員列表 
+    rpc BeeDeleteSubAccount(Uuid) returns (returnResponse) {}; //刪除操作員 
+    rpc BeeEditNextRate(BeeNextRate)returns (returnResponse) {}; //修改下級費率
+    rpc UpdateInviteCodeRate(beeRate) returns (returnResponse) {} //修改邀請碼費率 
+    rpc BeeForgetPwd(beeForgetPwd) returns (ActionResponse) {}; //蜜蜂忘記密碼
+    rpc UpdateBeeUserInfo(UpdateBeeUserInfoParams) returns (returnResponse) {}; //修改個人資料 只能修改skype wechat
+    rpc UpdateLoginPwd(beeEditPwd) returns (ActionResponse) {} //修改登入密碼
+    rpc GetBeeUserInfo(EmptyRequest) returns (BeeUserInfo) {} //取得蜜蜂資訊
+    rpc SendCheckCodeByGetCash(SendCheckCode) returns (ActionResponse) {} //寄送邀請碼信件By餘額轉移 提現
+    rpc Init(InitInput) returns (InitReponse) {} //取得初始化資料
+    rpc InviteCode(EmptyRequest) returns (InviteCodeAndRate) {} //取得邀請碼+費率
+    rpc GetBeeActivityList(EmptyRequest) returns (ActivityList) {} //取得活動列表
+    rpc EditBeeColCountLimit(EditBeeColCountParams) returns (returnResponse) {} //修改蜜蜂代收次數限制
+    rpc ChangeBankCardPriority(ChangeBankCardPriorityParams) returns (returnResponse) {} //修改銀行卡優先
+    
+    
+    //銀行卡管理
+    rpc AddBankCard(AddBankCardParams) returns (returnResponse) {};//新增銀行卡
+    rpc ChangeBankCardStatus(ChangeBankCardStatusParams) returns (returnResponse) {};//停用銀行卡
+    rpc EditBankCard(UpdateBankCardParams) returns (returnResponse) {};//修改銀行卡
+    rpc GetBankCardByChannel(BankCardByChannel) returns (BankCardByBeeList) {};//取得銀行卡列表By渠道
+
+    //共通功能列表 ---------------------------
+    //OTP
+    rpc CheckOtp(checkOtpParams) returns(returnResponse) {};//驗證otp
+    rpc BindOtp(EmptyRequest) returns(bindOptResopnse) {}; //綁定otp
+    rpc CheckOtpByBindOtp(checkOtpParams) returns(returnResponse) {};//驗證過otp才更新user欄位
+    rpc ResetOtp(EmptyRequest) returns(returnResponse) {};//重置個人OTP
+
+    //取得餘額
+    rpc GetBalance(EmptyRequest) returns (UserAllBalance) {};//取得餘額
+
+    //卡池
+    rpc GetCardPoolList(EmptyRequest) returns (CardPoolList) {};//取得卡池列表
+    rpc UpdateCardPool(UpdateCardPoolParams) returns (returnResponse) {};//修改卡池
+    rpc GetCardPoolDetail(GetCardPoolRequest) returns (CardPoolDetail) {};//取得卡池詳細資訊
+
+    //費率
+    rpc GetBeeRate(RateSearch) returns(beeRate) {}; //撈取蜜蜂費率
+
+    //密碼
+    rpc AddOpePwd(AddOpePwdParams) returns (returnResponse) {};  //新增操作密碼
+    rpc UpdatePwd(UpdatePwdRequest) returns (returnResponse) {}; //修改登入、操作密碼
+
+    //權限
+    rpc GetPerGroupByRole(roleRequest) returns(ArrayPermissionsResponse) {};//撈取權限群組 By角色
+    rpc SetRolePermissionsGroup(setRolePermissionsGroupRequest) returns(returnResponse) {};//設定權限群組 By個人
+
+    //驗證
+    rpc CheckOtpAndOpePwd(checkOptAndOpePwdParams) returns (returnResponse) {}; //驗證操作密碼&Otp
+    rpc CheckOperatePwd(checkOperatePwdParams) returns(returnResponse) {};//驗證操作密碼
+
+    //其他
+    rpc GetUserInfo(EmptyRequest) returns (userInfo) {};//取得會員資料(快取)
+    rpc Logout(EmptyRequest) returns (returnResponse) {}; //登出
+    rpc GetBeeDomain(hallIdRequest) returns (BeeDomain) {}; //取得蜜蜂網址
+    rpc GetWSToken(EmptyRequest) returns (WSToken) {}; //取得WS Token
+    rpc GetVersion(GetVersionParams) returns (GetVersionResponse) {};//取得版號
+    rpc UpdateVersion(UpdateVersionParams) returns (returnResponse) {};//更新版號
+    //運營員總控使用重置功能
+    rpc ResetOpePwdByUser(ResetData) returns (returnResponse) {};//重置操作密碼
+    rpc ResetOtpByUser(ResetData) returns (returnResponse) {};//重置OTP
+    rpc ResetLoginStatusByUser(ResetData) returns (returnResponse) {};//重置登入限制
+    rpc ResetOpePwdStatusByUser(ResetData) returns (returnResponse) {};//重置操作密碼限制
+    //Demo
+    rpc PassOtpAndPwd(EmptyRequest) returns (returnResponse) {};//通過OTP和密碼
+
+    //重作體系表
+    rpc ResetBeeAccountList(EmptyRequest) returns (returnResponse) {};//重作蜜蜂體系表
+    rpc ResetAgAccountList(EmptyRequest) returns (returnResponse) {};//重作代理體系表
+    
+    //操作記錄
+    rpc GetAccoutLog(AccountLogSearch) returns (AccountLogList){};//帳號監控
+    rpc GetOperateLog(OperateLogSearch) returns(OperateLogList) {};//取得操作記錄列表
+
+    //後端內部互打Api
+    rpc UpdateBalance(UpdateBalanceParams) returns(UpdateBalanceResponse) {};//角色餘額增減
+    rpc GetCashAndGlobalSetting(HallId) returns(CashAndGlobalSetting) {};//取得金流參數設定及全局設定
+    rpc GetLevelByBeeUuid(hallAndUuid) returns(LevelByBeeUuidItem) {};//根據蜜蜂uuid回傳層級
+    rpc GetMerchantByMd5(Md5Pwd) returns(MerchantDetailInfo) {};//根據md5回傳商戶資訊
+    rpc GetUserInfoBySid(Sid) returns (UserInfoBySid) {}; //取得會員資料BySid
+    rpc AddOperateLog(OperateLog) returns(returnResponse) {};//新增操作記錄
+    rpc GetBeeRateByUuid(hallAndUuid) returns(beeRate) {}; //取得蜜蜂費率
+    rpc GetBeePrevListAndRateByUuid(hallAndUuid) returns(PrevAndRateListByBee) {}; //取得蜜蜂上層列表ByUuid 包含自己
+    rpc GetMerchantRateByUuid(hallAndUuid) returns(MerAgRate) {}; //取得商戶費率
+    rpc GetAgRateByUuid(hallAndUuid) returns(MerAgRate) {}; //取得代理費率
+    rpc GetAgPrevListAndRateByUuid(hallAndUuid) returns(PrevAndRateListByAg) {}; //取得代理上層列表ByUuid 包含自己
+    rpc GetBeeCollectionLimitationByUuid(hallAndUuid) returns(CollectionLimitationByBack) {}; //取得蜜蜂代收限制
+    rpc CheckOtpAndOpePwdByUuid(Sid) returns (returnResponse) {}; //驗證操作密碼&Otp
+    rpc GetPaymentSetting(HallId) returns(PaymentResponse) {}; //取得渠道設置
+    rpc GetCardPoolListBack(HallId) returns (CardPoolListResponse) {}; //取得卡池資料
+    rpc GetBeeInfoById(hallAndUuid) returns (BeeDetailByback) {}; //取得蜜蜂資料ByID
+    rpc GetBeeInfoByAccount(hallAndAccount) returns (BeeDetailByback) {}; //取得蜜蜂資料By Account
+    rpc GetMerchantInfoById(hallAndUuid) returns (MerchantDetailInfo) {}; //取得商戶資料ByID
+    rpc GetMerchantInfoByAccount(hallAndAccount) returns (MerchantDetailInfo) {}; //取得商戶資料By Account
+    rpc GetAgInfoById(hallAndUuid) returns (AgDetailInfo) {}; //取得代理資料ByID
+    rpc GetAgInfoByAccount(hallAndAccount) returns (AgDetailInfo) {}; //取得代理資料By Account
+    rpc GetMerchantListByAgId(hallAndUuid) returns (MerchantListResponse) {}; //取得代理商戶列表
+    rpc CheckOtpOrMailCode(checkOtpOrMailCodeParams) returns (returnResponse) {}; //驗證otp或mailcode
+    rpc GetAgPayLimitByUuid(hallAndUuid) returns (AGPayLimit) {}; //取得代理提現限制
+    rpc GetUserBalanceByUuid(hallAndUuidAndRole) returns (UserBalance) {}; //取得使用者餘額
+    rpc GetBankNameById(HallAndBankId) returns (BankReturn) {}; //取得銀行名稱
+    rpc GetSaltByAccount(Account) returns (MerchantDetailList) {}; //取得salt
+    rpc GetHallBankUrlList(HallId) returns (HallBankUrlList) {}; //取得系統商銀行列表
+    rpc CreateBankCardBlock(BankCardBlock) returns (BankCardBlockResponse) {}; //新增代收黑名單
+    rpc DeleteBankCardBlock(BankCardBlockResponse) returns (returnResponse) {}; //刪除代收黑名單
+    rpc DeleteBeeBlock(Uuid) returns (returnResponse) {}; //刪除蜜蜂黑名單
+    rpc DeleteIceMoney(UnFreezenMoney) returns (returnResponse) {}; //刪除凍結資金
+    rpc CheckBankCardIsBlack(BlackValue) returns (BlackReturn) {}; //檢查是否為黑名單銀行卡
+    rpc CheckIpIsBlack(BlackValue) returns (BlackReturn) {}; //檢查是否為黑名單IP
+    rpc CheckColNameIsBlack(BlackValue) returns (BlackReturn) {}; //檢查是否為黑名單代收名稱
+    rpc GetDirectList(EmptyRequest) returns (DirectList) {}; //取得直屬列表
+    rpc GetBeeColCountLimitByUuid(Uuid) returns (BeeColCountLimit) {}; //取得蜜蜂代收次數限制
+    rpc GetTotalBalance(HallId) returns (TotalBalance) {}; //取得總餘額
+    rpc GetBackActivityList(EmptyRequest) returns (BackActivityList) {}; //取得活動列表
+    rpc GetBackActivityId(id) returns (BackActivityItem) {}; //活動黑名單列表
+    rpc SearchActivity(ActivitySearchParams) returns (SearchActivityResponse) {}; //搜尋活動    
+    rpc GetSignUpCount(HallAndDateParams) returns (SignUpCount) {}; //取得蜜蜂註冊人數
+    rpc GetAllTotalBalance(HallAndDateParams) returns (AllTotalBalanceReponse) {}; //取得總餘額
+    rpc SetAllTotalBalanceRecord(EmptyRequest) returns (returnResponse) {}; //新增總餘額紀錄
+    rpc GetTotalBigData(GetTotalBigDataParams) returns (GetTotalBigDataReponse) {}; //取得大數據列表
+    rpc CheckIsOnline(CheckIsOnlineParams) returns (CheckIsOnlineResponse) {}; //檢查是否在線上
+    rpc CheckBankCardIsMaintain(BankCardIsMaintainParams) returns (BankCardIsMaintainResponse) {}; //檢查銀行卡是否維護
+    rpc GetCardPoolStatus(GetCardPoolStatusParams) returns (CardPoolItem) {}; //取得卡池狀態
+    rpc GetMerUuidAndAccountByHall(GetMerUuidAndAccountByHallRequest) returns (MerUuidAndAccountList) {}; //取得商戶uuid及帳號
+    rpc GetBalanceByRoleAndUuids(GetBalanceByRoleAndUuidsParams) returns (GetBalanceByRoleAndUuidsResponse) {}; //取得角色餘額
+    rpc GetBeeSubAccountListByUuid(Uuid) returns (BeeSubList) {}; //取得蜜蜂子帳號列表
+    rpc GetBeeNextListByUuid(GetBeeNextListByUuidParams) returns (GetBeeNextListByUuidResponse) {}; //取得蜜蜂下級列表
+    rpc GetPrevAgByMerUuids(GetPrevAgByMerUuidsParams) returns (GetPrevAgByMerUuidsResponse) {}; //取得商戶上層代理
+    rpc GetBeeNextSignUpCountByTime(GetBeeNextSignUpCountByTimeParams) returns (GetBeeNextSignUpCountByTimeResponse) {}; //根據時間查詢該下級註冊人數
+    rpc GetBeeTopList(HallId) returns (GetBeeTopListResponse) {}; //取得蜜蜂最上級列表
+    rpc GetBeeNextUuidsByUuid(GetBeeNextUuidsByUuidParams) returns (GetBeeNextUuidsByUuidResponse) {}; //取得蜜蜂下級Uuids
+    rpc GetLastBalanceByDateAndUuids(GetLastBalanceByDateAndUuidsParams) returns (GetLastBalanceByDateAndUuidsResponse) {}; //取得最後一筆餘額
+    rpc UpdateBeeRateByBack(UpdateBeeRateByBackParams) returns (returnResponse) {}; //批次修改蜜蜂費率
+    rpc GetBankCardByBcId(BankCardByBcIdParams) returns (GetBankCardByBcIdResponse) {}; //取得銀行卡By銀行卡ID
+    rpc GetBeeRealBalanceByUuid(GetBeeRealBalanceByUuidParams) returns (GetBeeRealBalanceByUuidResponse) {};
+    rpc GetAgDownListByUuid(GetAgDownListByUuidParams) returns (GetAgDownListByUuidResponse) {}; //取得自己、所有下級代理資料
+    rpc GetMerListByAgUuid(GetMerListByAgUuidParams) returns (GetMerListByAgUuidResponse) {}; // 取得 代理底下的所有商戶 (排除商戶子帳號)
+    rpc GetAllHallList(EmptyRequest) returns (GetAllHallListReponse) {}; //取得所有廳主
+    rpc CheckBlackByCollect(CheckBlackByCollectRequest) returns (BlackReturn); //代收訂單一次檢查黑名單
+    rpc GetAllUserByHallAndRole(GetAllUserByHallAndRoleRequest) returns (UserList) {}; //取得所有使用者
+    rpc CheckIsSameSystem(CheckIsSameSystemRequest) returns (CheckIsSameSystemResponse) {}; //檢查兩隻蜜蜂是否同體系
+    rpc GetBeePayLimitationByUuid(hallAndUuid) returns(PayLimitationByBack) {}; //取得蜜蜂代付限制
+
+    rpc ChangeRateToZeroForAgMer(ChangeRateToZeroForAgMerRequest) returns (returnResponse) {}; //將指定交易渠道費率改為0
+    rpc TestApi(EmptyRequest) returns (returnResponse) {}; //測試用
+    rpc GetMerchantRecordList(EmptyRequest) returns (MerchantRecordListResponse) {}; //取得商戶記錄列表
+}

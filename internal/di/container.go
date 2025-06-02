@@ -20,6 +20,10 @@ var (
 	globalContainer *Container
 )
 
+const (
+	TelegramBots = "telegramBots"
+)
+
 // Container 依賴注入容器
 type Container struct {
 	config      *config.Config
@@ -28,6 +32,7 @@ type Container struct {
 	redises     map[string]*redis.Client
 	grpc        map[string]*grpc.ClientConn
 	httpClients map[string]*httpservice.HttpClientWrapper
+	services    map[string]interface{}
 	mu          sync.RWMutex
 }
 
@@ -50,6 +55,7 @@ func New(cfg *config.Config) (*Container, error) {
 		redises:     make(map[string]*redis.Client),
 		grpc:        make(map[string]*grpc.ClientConn),
 		httpClients: make(map[string]*httpservice.HttpClientWrapper),
+		services:    make(map[string]interface{}),
 	}
 
 	// 初始化資料庫連線
@@ -130,6 +136,13 @@ func (c *Container) GetHttpClient(name string) *httpservice.HttpClientWrapper {
 	return c.httpClients[name]
 }
 
+// GetServices 獲取所有 services
+func (c *Container) GetServices(name string) interface{} {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.services[name]
+}
+
 // AddDB 添加新的資料庫連線
 func (c *Container) AddDB(name string, db *mysql.DB) {
 	c.mu.Lock()
@@ -156,6 +169,13 @@ func (c *Container) AddHttpClient(name string, client *httpservice.HttpClientWra
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.httpClients[name] = client
+}
+
+// AddService 添加新的 service
+func (c *Container) AddService(name string, service interface{}) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.services[name] = service
 }
 
 // RemoveDB 移除指定的資料庫連線
