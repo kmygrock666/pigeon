@@ -2,6 +2,7 @@ package telegramservice
 
 import (
 	"pigeon/internal/service/telegram_service/service"
+	"strings"
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 )
@@ -31,7 +32,7 @@ func (h *Handler) RegisterCommand(cmd string, handler CommandHandler) {
 func (h *Handler) GetUserState(chatID int64) *UserState {
 	state, ok := h.UserState[chatID]
 	if !ok {
-		state = &UserState{Step: StepSelectFunction, Params: make(map[string]string)}
+		state = &UserState{Step: StepSelectStation, Params: make(map[string]string)}
 		h.UserState[chatID] = state
 	}
 	return state
@@ -42,7 +43,7 @@ func (h *Handler) GetUserStateByMsg(msg *tgbotapi.Message) *UserState {
 		key := GroupUserKey{GroupID: msg.Chat.ID, UserID: msg.From.ID}
 		state, ok := h.GroupUserState[key]
 		if !ok {
-			state = &UserState{Step: StepSelectFunction, Params: make(map[string]string)}
+			state = &UserState{Step: StepSelectStation, Params: make(map[string]string)}
 			h.GroupUserState[key] = state
 		}
 		return state
@@ -56,26 +57,32 @@ func (h *Handler) GetService() *service.Service {
 }
 
 func (h *Handler) HandleMessage(msg *tgbotapi.Message) Reply {
-	chatID := msg.Chat.ID
 	text := msg.Text
 	state := h.GetUserStateByMsg(msg)
-
-	// 只有輸入 help 時才顯示主選單
-	if text == "help" {
-		return GenMainMenuReply()
+	if strings.Contains(text, "help") {
+		return Reply{Text: "請選擇站別：", Keyboard: GenStationMenu()}
+	}
+	// 先選站別
+	if state.Step == StepSelectStation || state.Step == 0 && state.Station == nil {
+		for _, opt := range stationOptions {
+			if text == opt.Name {
+				state.Station = &opt
+				state.Step = StepSelectFunction
+				return Reply{Text: "請選擇功能：", Keyboard: GenMainMenuWithIndia(opt.IsIndia)}
+			}
+		}
 	}
 
-	// 只在 StepSelectFunction 時分派 command
 	if state.Step == StepSelectFunction {
 		if handler, exist := h.CommandHandlers[text]; exist {
 			state.Function = text
-			return handler(h, chatID, text)
+			return handler(h, state, text)
 		}
-		return Reply{Text: "請輸入 help 以顯示功能選單。"}
+		return Reply{Text: "請選擇功能：", Keyboard: GenMainMenuWithIndia(state.Station.IsIndia)}
 	}
-	// 其餘步驟可根據 state.Function 分派
+
 	if handler, exist := h.CommandHandlers[state.Function]; exist {
-		return handler(h, chatID, text)
+		return handler(h, state, text)
 	}
 
 	return Reply{Text: "請輸入 help 以顯示功能選單。"}

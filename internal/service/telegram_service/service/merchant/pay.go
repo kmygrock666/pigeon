@@ -10,6 +10,7 @@ import (
 	"pigeon/external/grpc/federer"
 	"pigeon/internal/di"
 	"pigeon/internal/service/grpc_service"
+	httpservice "pigeon/internal/service/http_service"
 
 	"google.golang.org/grpc/metadata"
 )
@@ -44,7 +45,10 @@ type PayResponse struct {
 	} `json:"result"`
 }
 
-func (p *PayService) SendPay(function, account, salt, amount, shaType, series string) string {
+func (p *PayService) SendPay(curlClient *httpservice.HttpClientWrapper, function, account, salt, amount, shaType, series string) string {
+	if curlClient == nil {
+		return "curlClient 為 nil"
+	}
 	amountFloat, err := strconv.ParseFloat(amount, 64)
 	if err != nil {
 		return fmt.Sprintf("金額轉換失敗: %v", err)
@@ -105,7 +109,7 @@ func (p *PayService) SendPay(function, account, salt, amount, shaType, series st
 			"X-Forwarded-For": merchantRecord.List[account].PayIP[0],
 		}
 	}
-	resp := GetBeckhamHttpClient().PostJSON(ctx, url, headers, req)
+	resp := curlClient.PostJSON(ctx, url, headers, req)
 	if resp.Err != nil {
 		return fmt.Sprintf("發送請求失敗: %v", resp.Err)
 	}

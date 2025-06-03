@@ -7,6 +7,7 @@ import (
 	"pigeon/external/grpc/federer"
 	"pigeon/internal/di"
 	"pigeon/internal/service/grpc_service"
+	httpservice "pigeon/internal/service/http_service"
 	"strconv"
 	"time"
 
@@ -51,14 +52,16 @@ type CollectResponse struct {
 	} `json:"result"`
 }
 
-func (c *CollectService) SendOrder(function, account, salt, amount, shaType, series string) string {
+func (c *CollectService) SendOrder(curlClient *httpservice.HttpClientWrapper, function, account, salt, amount, shaType, series string) string {
+	if curlClient == nil {
+		return "curlClient 為 nil"
+	}
+
 	amountInt, err := strconv.Atoi(amount)
 	if err != nil {
 		return fmt.Sprintf("金額轉換失敗: %v", err)
 	}
 
-	//亂數姓名
-	payName := "测试"
 	seriesInt, err := strconv.Atoi(series)
 	if err != nil {
 		return fmt.Sprintf("系列轉換失敗: %v", err)
@@ -69,7 +72,7 @@ func (c *CollectService) SendOrder(function, account, salt, amount, shaType, ser
 		Account:        account,
 		Amount:         amountInt,
 		StoreOrderCode: "1234",
-		PayName:        payName,
+		PayName:        "测试",
 		Remark:         "TEST",
 		Series:         seriesInt,
 		StoreUrl:       GetStoreUrl(),
@@ -112,7 +115,7 @@ func (c *CollectService) SendOrder(function, account, salt, amount, shaType, ser
 			"X-Forwarded-For": merchantRecord.List[account].ApiIP[0],
 		}
 	}
-	resp := GetBeckhamHttpClient().PostJSON(ctx, url, headers, req)
+	resp := curlClient.PostJSON(ctx, url, headers, req)
 	if resp.Err != nil {
 		return fmt.Sprintf("發送請求失敗: %v", resp.Err)
 	}

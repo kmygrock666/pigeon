@@ -7,6 +7,7 @@ import (
 	"pigeon/external/grpc/federer"
 	"pigeon/internal/di"
 	"pigeon/internal/service/grpc_service"
+	httpservice "pigeon/internal/service/http_service"
 
 	"google.golang.org/grpc/metadata"
 )
@@ -33,7 +34,10 @@ type OrderResponse struct {
 	} `json:"result"`
 }
 
-func (o *OrderService) QueryOrder(account, salt, shaType string) string {
+func (o *OrderService) QueryOrder(curlClient *httpservice.HttpClientWrapper, account, salt, shaType string) string {
+	if curlClient == nil {
+		return "curlClient 為 nil"
+	}
 	req := OrderRequest{
 		Account:        account,
 		StoreOrderCode: "11111",
@@ -70,7 +74,7 @@ func (o *OrderService) QueryOrder(account, salt, shaType string) string {
 		"storeOrderCode": {req.StoreOrderCode},
 		"signedMsg":      {req.SignedMsg},
 	}
-	resp := GetBeckhamHttpClient().Get(ctx, url, headers, queryParams)
+	resp := curlClient.Get(ctx, url, headers, queryParams)
 	if resp.Err != nil {
 		return fmt.Sprintf("發送請求失敗: %v", resp.Err)
 	}

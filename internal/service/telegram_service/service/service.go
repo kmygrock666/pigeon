@@ -1,6 +1,7 @@
 package service
 
 import (
+	"pigeon/internal/di"
 	"pigeon/internal/service/telegram_service/service/bee"
 	"pigeon/internal/service/telegram_service/service/merchant"
 	"strconv"
@@ -8,26 +9,28 @@ import (
 )
 
 type Service struct {
-	Collect      *merchant.CollectService
-	Pay          *merchant.PayService
-	Balance      *merchant.BalanceService
-	Order        *merchant.OrderService
-	MerchantList *merchant.ListService
-	SMS          *bee.SMSService
+	Collect          *merchant.CollectService
+	Pay              *merchant.PayService
+	Balance          *merchant.BalanceService
+	Order            *merchant.OrderService
+	MerchantList     *merchant.ListService
+	SMS              *bee.SMSService
+	MerchantOperator *merchant.MerchantOperatorService
 }
 
 func NewService() *Service {
 	s := &Service{
-		Collect:      merchant.NewCollectService(),
-		Pay:          merchant.NewPayService(),
-		Balance:      merchant.NewBalanceService(),
-		Order:        merchant.NewOrderService(),
-		MerchantList: merchant.NewListService(),
-		SMS:          bee.NewSMSService(),
+		Collect:          merchant.NewCollectService(),
+		Pay:              merchant.NewPayService(),
+		Balance:          merchant.NewBalanceService(),
+		Order:            merchant.NewOrderService(),
+		MerchantList:     merchant.NewListService(),
+		SMS:              bee.NewSMSService(),
+		MerchantOperator: merchant.NewMerchantOperatorService(),
 	}
 
 	// 初始化取商戶列表
-	s.MerchantList.GetMerchantRecordList()
+	s.MerchantList.GetMerchantRecordListFromDB()
 
 	return s
 }
@@ -89,4 +92,9 @@ func (s *Service) SeriesToInt(series string) string {
 	}
 
 	return ""
+}
+
+func (s *Service) SetCurrentUseDomain(domain string) {
+	container := di.GetGlobalContainer()
+	container.GetConfig().Service.Domain = domain
 }

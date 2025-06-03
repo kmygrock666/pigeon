@@ -2,6 +2,7 @@ package telegramservice
 
 import (
 	"encoding/json"
+	"fmt"
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 )
@@ -24,7 +25,7 @@ func NewTelegramBot(name, token string, chatID []string, handler *Handler) (*Tel
 		Name:      name,
 		Bot:       bot,
 		ChatID:    chatID,
-		UserState: make(map[int64]*UserState, len(chatID)),
+		UserState: make(map[int64]*UserState, 0),
 		Handler:   handler,
 	}, nil
 }
@@ -43,7 +44,11 @@ func (t *TelegramBot) SendMessage(chatID int64, text string, keyboard tgbotapi.R
 	} else {
 		msg.ReplyMarkup = keyboard
 	}
-	t.Bot.Send(msg)
+
+	_, err := t.Bot.Send(msg)
+	if err != nil {
+		fmt.Println("發送訊息錯誤", err)
+	}
 }
 
 // 啟動 polling

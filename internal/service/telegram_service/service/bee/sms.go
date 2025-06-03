@@ -7,6 +7,7 @@ import (
 	"pigeon/external/grpc/federer"
 	"pigeon/internal/di"
 	"pigeon/internal/service/grpc_service"
+	httpservice "pigeon/internal/service/http_service"
 	"strconv"
 	"time"
 )
@@ -25,11 +26,11 @@ type SMSRequest struct {
 }
 
 // AsyncSMSRequest 以非同步方式發送簡訊請求（使用專案 HttpClient）
-func (s *SMSService) AsyncSMSRequest(ctx context.Context, hallID string, uuid string, mark string) string {
+func (s *SMSService) AsyncSMSRequest(curlClient *httpservice.HttpClientWrapper, hallID string, uuid string, mark string) string {
 	uri := "federer/bee/post_sms_v2"
 	nowTime := time.Now().Unix()
-	rrn := fmt.Sprintf("A/c *XX4114 credited by Rs 1 from 7002859944-2@axl. RRN: %s. Not You? call 18602677777- IndusInd Bank", mark)
-
+	// rrn := fmt.Sprintf("A/c *XX4114 credited by Rs 1 from 7002859944-2@axl. RRN: %s. Not You? call 18602677777- IndusInd Bank", mark)
+	rrn := fmt.Sprintf("%s", mark)
 	payload := map[string]interface{}{
 		"hallId": hallID,
 		"uuid":   uuid,
@@ -38,9 +39,7 @@ func (s *SMSService) AsyncSMSRequest(ctx context.Context, hallID string, uuid st
 		},
 	}
 
-	container := di.GetGlobalContainer()
-	httpClient := container.GetHttpClient("beckham")
-	resp := httpClient.PostJSON(ctx, uri, nil, payload)
+	resp := curlClient.PostJSON(context.Background(), uri, nil, payload)
 	if resp.Err != nil {
 		return fmt.Sprintf("簡訊發送失敗: %v", resp.Err)
 	}

@@ -58,23 +58,27 @@ func New(cfg *config.Config) (*Container, error) {
 		services:    make(map[string]interface{}),
 	}
 
-	// // 初始化資料庫連線
-	// for name, dbCfg := range cfg.Database {
-	// 	db, err := mysql.New(&dbCfg)
-	// 	if err != nil {
-	// 		return nil, err
-	// 	}
-	// 	container.dbs[name] = db
-	// }
+	if len(cfg.Database) > 0 {
+		// 初始化資料庫連線
+		for name, dbCfg := range cfg.Database {
+			db, err := mysql.New(&dbCfg)
+			if err != nil {
+				return nil, err
+			}
+			container.dbs[name] = db
+		}
+	}
 
-	// // 初始化 Redis 連線
-	// for name, redisCfg := range cfg.Redis {
-	// 	client, err := redis.New(&redisCfg)
-	// 	if err != nil {
-	// 		return nil, err
-	// 	}
-	// 	container.redises[name] = client
-	// }
+	if len(cfg.Redis) > 0 {
+		// 初始化 Redis 連線
+		for name, redisCfg := range cfg.Redis {
+			client, err := redis.New(&redisCfg)
+			if err != nil {
+				return nil, err
+			}
+			container.redises[name] = client
+		}
+	}
 
 	// 設置全局容器
 	globalContainer = container

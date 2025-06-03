@@ -96,9 +96,16 @@ func BuildQueryString(params map[string]string) string {
 }
 
 // GetBeckhamHttpClient 取得 http client
-func GetBeckhamHttpClient() *httpservice.HttpClientWrapper {
+func GetAppointmentHttpClient(name string) *httpservice.HttpClientWrapper {
 	container := di.GetGlobalContainer()
-	return container.GetHttpClient("beckham") // 預設名稱 default，若有多組可調整
+	switch name {
+	case "appointment":
+		return container.GetHttpClient("appointment")
+	case "appointment_dev":
+		return container.GetHttpClient("appointment_dev")
+	default:
+		return container.GetHttpClient("appointment")
+	}
 }
 
 func GetStoreUrl() string {

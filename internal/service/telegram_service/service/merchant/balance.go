@@ -7,6 +7,7 @@ import (
 	"pigeon/external/grpc/federer"
 	"pigeon/internal/di"
 	"pigeon/internal/service/grpc_service"
+	httpservice "pigeon/internal/service/http_service"
 
 	"google.golang.org/grpc/metadata"
 )
@@ -30,9 +31,17 @@ type BalanceResponse struct {
 	} `json:"result"`
 }
 
-func (b *BalanceService) QueryBalance(account, salt, shaType string) string {
+func (b *BalanceService) QueryBalance(curlClient *httpservice.HttpClientWrapper, account, salt, shaType string) string {
+	if curlClient == nil {
+		return "curlClient 為 nil"
+	}
+
 	req := BalanceRequest{
 		Account: account,
+	}
+
+	if curlClient == nil {
+		return "curlClient 為 nil"
 	}
 
 	// 構建請求參數
@@ -63,7 +72,7 @@ func (b *BalanceService) QueryBalance(account, salt, shaType string) string {
 		"account":   {account},
 		"signedMsg": {req.SignedMsg},
 	}
-	resp := GetBeckhamHttpClient().Get(ctx, url, headers, queryParams)
+	resp := curlClient.Get(ctx, url, headers, queryParams)
 	if resp.Err != nil {
 		return fmt.Sprintf("發送請求失敗: %v", resp.Err)
 	}

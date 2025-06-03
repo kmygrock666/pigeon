@@ -5,11 +5,13 @@ service:
   env: "dev"
   domain: "pigeon" # dev, test, prod
 
+
+
 log:
   level: "info"
 
 database:
-  default:
+  write:
     host: "localhost"
     port: 3307
     user: "root"
@@ -34,21 +36,21 @@ database:
     conn_max_lifetime: 3600s
     conn_max_idletime: 1800s
 
-redis:
-  default:
-    host: "localhost"
-    port: 6380
-    password: ""
-    db: 0
-  cache:
-    host: "localhost"
-    port: 6380
-    password: ""
+# redis:
+#   default:
+#     host: "localhost"
+#     port: 6380
+#     password: ""
+#     db: 0
+#   cache:
+#     host: "localhost"
+#     port: 6380
+#     password: ""
 
 grpc:
   federer:
     host: "localhost"
-    port: 50052
+    port: 54512
   usain:
     host: "localhost"
     port: 50051
@@ -62,9 +64,57 @@ http_client:
     max_idle_conn: 10
     max_idle_conn_per_host: 10
     log: true
-  beckham:
+  beckham_dev:
     host: "awww.hfbmieo.com/"
     ip: "www.hfbmieo.com/"
+    https: true
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true
+  beckham_dev_inr:
+    host: "be.rqxn11.com/"
+    ip: "be.rqxn11.com/"
+    https: true
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true
+  beckham_prod:
+    host: "cv.gosm-pay.com/"
+    ip: "cv.gosm-pay.com/"
+    https: true
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true
+  beckham_prod_inr:
+    host: "www.ojht01.com/"
+    ip: "www.ojht01.com/"
+    https: true
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true
+  beckham_demo:
+    host: "be.hwyvzx.com/"
+    ip: "be.hwyvzx.com/"
+    https: true
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true
+  beckham_demo_inr:
+    host: "be.fz7e4v.com/"
+    ip: "be.fz7e4v.com/"
+    https: true
+    time_out:  10
+    max_idle_conn: 10
+    max_idle_conn_per_host: 10
+    log: true
+  beckham_test:
+    host: "www.aefkdoqrt.com/"
+    ip: "www.aefkdoqrt.com/"
     https: true
     time_out:  10
     max_idle_conn: 10

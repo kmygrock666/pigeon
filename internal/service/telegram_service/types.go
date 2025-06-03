@@ -9,6 +9,10 @@ import (
 type UserStep int
 
 const (
+	StepSelectStation = -1
+)
+
+const (
 	StepSelectFunction UserStep = iota
 	StepSelectMerchant
 	StepInputAmount
@@ -20,12 +24,14 @@ const (
 	StepInputUUID
 	StepInputMark
 	StepSelectSeries
+	StepInputJSON
 )
 
 type UserState struct {
 	Step     UserStep
 	Function string
 	Merchant string
+	Station  *StationOption
 	Params   map[string]string
 }
 
@@ -40,7 +46,7 @@ type HandlerInterface interface {
 	GetService() *service.Service
 }
 
-type CommandHandler func(h HandlerInterface, chatID int64, text string) Reply
+type CommandHandler func(h HandlerInterface, state *UserState, text string) Reply
 
 type MerchantCallbackItem struct {
 	Account         string `json:"account" validate:"required"`
@@ -59,7 +65,7 @@ type GroupUserKey struct {
 }
 
 func (s *UserState) reset() {
-	s.Step = StepSelectFunction
+	s.Step = StepSelectStation
 	s.Function = ""
 	s.Merchant = ""
 	s.Params = make(map[string]string)
