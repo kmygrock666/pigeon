@@ -23,18 +23,17 @@ func (c *Commands) CollectHandler(h HandlerInterface, chatID int64, text string)
 	switch state.Step {
 	case StepSelectFunction:
 		state.Step = StepSelectShaType
-		return Reply{Text: "請選擇簽名類型：", Keyboard: tgbotapi.NewReplyKeyboard(
-			tgbotapi.NewKeyboardButtonRow(
-				tgbotapi.NewKeyboardButton("SHA3"),
-				tgbotapi.NewKeyboardButton("SHA256"),
-			),
-		)}
+		return Reply{Text: "請選擇簽名類型：", Keyboard: GetSignTypeKeyboard()}
 	case StepSelectShaType:
 		if text == "SHA3" {
 			state.Params["shaType"] = "0"
 		} else {
 			state.Params["shaType"] = "1"
 		}
+		state.Step = StepSelectSeries
+		return Reply{Text: "請選擇系列：", Keyboard: GetSeriesKeyboard()}
+	case StepSelectSeries:
+		state.Params["series"] = text
 		state.Step = StepSelectMerchant
 		return Reply{Text: "請輸入商戶："}
 	case StepSelectMerchant:
@@ -57,7 +56,7 @@ func (c *Commands) CollectHandler(h HandlerInterface, chatID int64, text string)
 		}
 		state.Params["amount"] = text
 		// result := h.GetService().Collect.SendOrder(state.Function, state.Merchant, state.Params["salt"], state.Params["amount"], state.Params["shaType"])
-		result := h.GetService().Collect.SendOrderByGRPC(context.Background(), state.Function, state.Merchant, state.Params["salt"], state.Params["amount"], state.Params["shaType"])
+		result := h.GetService().Collect.SendOrderByGRPC(context.Background(), state.Function, state.Merchant, state.Params["salt"], state.Params["amount"], state.Params["shaType"], state.Params["series"])
 		//TODO: 回調
 		state.Step = StepSelectFunction
 
@@ -66,7 +65,7 @@ func (c *Commands) CollectHandler(h HandlerInterface, chatID int64, text string)
 		return Reply{Text: "請等待回調"}
 	}
 
-	return Reply{Text: "請選擇功能：", Keyboard: h.GenMainMenu()}
+	return Reply{Text: "請選擇功能：", Keyboard: GenMainMenu()}
 }
 
 // PayHandler 處理付款
@@ -75,18 +74,17 @@ func (c *Commands) PayHandler(h HandlerInterface, chatID int64, text string) Rep
 	switch state.Step {
 	case StepSelectFunction:
 		state.Step = StepSelectShaType
-		return Reply{Text: "請選擇簽名類型：", Keyboard: tgbotapi.NewReplyKeyboard(
-			tgbotapi.NewKeyboardButtonRow(
-				tgbotapi.NewKeyboardButton("SHA3"),
-				tgbotapi.NewKeyboardButton("SHA256"),
-			),
-		)}
+		return Reply{Text: "請選擇簽名類型：", Keyboard: GetSignTypeKeyboard()}
 	case StepSelectShaType:
 		if text == "SHA3" {
 			state.Params["shaType"] = "0"
 		} else {
 			state.Params["shaType"] = "1"
 		}
+		state.Step = StepSelectSeries
+		return Reply{Text: "請選擇系列：", Keyboard: GetSeriesKeyboard()}
+	case StepSelectSeries:
+		state.Params["series"] = h.GetService().SeriesToInt(text)
 		state.Step = StepSelectMerchant
 		return Reply{Text: "請輸入商戶："}
 	case StepSelectMerchant:
@@ -109,14 +107,14 @@ func (c *Commands) PayHandler(h HandlerInterface, chatID int64, text string) Rep
 		}
 		state.Params["amount"] = text
 		// result := h.GetService().Pay.SendPay(state.Function, state.Merchant, state.Params["salt"], state.Params["amount"], state.Params["shaType"])
-		result := h.GetService().Pay.SendPayByGRPC(context.Background(), state.Function, state.Merchant, state.Params["salt"], state.Params["amount"], state.Params["shaType"])
+		result := h.GetService().Pay.SendPayByGRPC(context.Background(), state.Function, state.Merchant, state.Params["salt"], state.Params["amount"], state.Params["shaType"], state.Params["series"])
 		state.Step = StepWaitCallback
 		return Reply{Text: result}
 	case StepWaitCallback:
 		return Reply{Text: "請等待回調"}
 	}
 
-	return Reply{Text: "請選擇功能：", Keyboard: h.GenMainMenu()}
+	return Reply{Text: "請選擇功能：", Keyboard: GenMainMenu()}
 }
 
 // BalanceHandler 處理餘額查詢
@@ -125,12 +123,7 @@ func (c *Commands) BalanceHandler(h HandlerInterface, chatID int64, text string)
 	switch state.Step {
 	case StepSelectFunction:
 		state.Step = StepSelectShaType
-		return Reply{Text: "請選擇簽名類型：", Keyboard: tgbotapi.NewReplyKeyboard(
-			tgbotapi.NewKeyboardButtonRow(
-				tgbotapi.NewKeyboardButton("SHA3"),
-				tgbotapi.NewKeyboardButton("SHA256"),
-			),
-		)}
+		return Reply{Text: "請選擇簽名類型：", Keyboard: GetSignTypeKeyboard()}
 	case StepSelectShaType:
 		if text == "SHA3" {
 			state.Params["shaType"] = "0"
@@ -156,7 +149,7 @@ func (c *Commands) BalanceHandler(h HandlerInterface, chatID int64, text string)
 		state.reset()
 		return Reply{Text: result}
 	}
-	return Reply{Text: "請選擇功能：", Keyboard: h.GenMainMenu()}
+	return Reply{Text: "請選擇功能：", Keyboard: GenMainMenu()}
 }
 
 // OrderHandler 處理訂單查詢
@@ -165,12 +158,7 @@ func (c *Commands) OrderHandler(h HandlerInterface, chatID int64, text string) R
 	switch state.Step {
 	case StepSelectFunction:
 		state.Step = StepSelectShaType
-		return Reply{Text: "請選擇簽名類型：", Keyboard: tgbotapi.NewReplyKeyboard(
-			tgbotapi.NewKeyboardButtonRow(
-				tgbotapi.NewKeyboardButton("SHA3"),
-				tgbotapi.NewKeyboardButton("SHA256"),
-			),
-		)}
+		return Reply{Text: "請選擇簽名類型：", Keyboard: GetSignTypeKeyboard()}
 	case StepSelectShaType:
 		if text == "SHA3" {
 			state.Params["shaType"] = "0"
@@ -196,7 +184,7 @@ func (c *Commands) OrderHandler(h HandlerInterface, chatID int64, text string) R
 		state.reset()
 		return Reply{Text: result}
 	}
-	return Reply{Text: "請選擇功能：", Keyboard: h.GenMainMenu()}
+	return Reply{Text: "請選擇功能：", Keyboard: GenMainMenu()}
 }
 
 // BindMerchantListHandler 處理綁定商戶列表
@@ -211,7 +199,7 @@ func (c *Commands) BindMerchantListHandler(h HandlerInterface, chatID int64, tex
 		state.reset()
 		return Reply{Text: result}
 	}
-	return Reply{Text: "請選擇功能：", Keyboard: h.GenMainMenu()}
+	return Reply{Text: "請選擇功能：", Keyboard: GenMainMenu()}
 }
 
 // CancelHandler 處理取消
@@ -249,5 +237,5 @@ func (c *Commands) SMSHandler(h HandlerInterface, chatID int64, text string) Rep
 		state.reset()
 		return Reply{Text: result}
 	}
-	return Reply{Text: "請選擇功能：", Keyboard: h.GenMainMenu()}
+	return Reply{Text: "請選擇功能：", Keyboard: GenMainMenu()}
 }

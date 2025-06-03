@@ -51,7 +51,7 @@ type CollectResponse struct {
 	} `json:"result"`
 }
 
-func (c *CollectService) SendOrder(function, account, salt, amount string, shaType string) string {
+func (c *CollectService) SendOrder(function, account, salt, amount, shaType, series string) string {
 	amountInt, err := strconv.Atoi(amount)
 	if err != nil {
 		return fmt.Sprintf("金額轉換失敗: %v", err)
@@ -59,6 +59,10 @@ func (c *CollectService) SendOrder(function, account, salt, amount string, shaTy
 
 	//亂數姓名
 	payName := "测试"
+	seriesInt, err := strconv.Atoi(series)
+	if err != nil {
+		return fmt.Sprintf("系列轉換失敗: %v", err)
+	}
 
 	// 構建請求參數
 	req := CollectRequest{
@@ -67,7 +71,7 @@ func (c *CollectService) SendOrder(function, account, salt, amount string, shaTy
 		StoreOrderCode: "1234",
 		PayName:        payName,
 		Remark:         "TEST",
-		Series:         2,
+		Series:         seriesInt,
 		StoreUrl:       GetStoreUrl(),
 		SubmitTime:     time.Now().Unix(),
 		UserIp:         "123.240.20.194",
@@ -128,7 +132,7 @@ func (c *CollectService) SendOrder(function, account, salt, amount string, shaTy
 }
 
 // 使用 gRPC 方式發送 Collect 訂單
-func (c *CollectService) SendOrderByGRPC(ctx context.Context, function, account, salt, amount, shaType string) string {
+func (c *CollectService) SendOrderByGRPC(ctx context.Context, function, account, salt, amount, shaType, series string) string {
 	amountInt, err := strconv.Atoi(amount)
 	if err != nil {
 		return fmt.Sprintf("金額轉換失敗: %v", err)
@@ -137,13 +141,17 @@ func (c *CollectService) SendOrderByGRPC(ctx context.Context, function, account,
 	payName := "测试"
 
 	// 組裝 gRPC 請求
+	seriesInt, err := strconv.Atoi(series)
+	if err != nil {
+		return fmt.Sprintf("系列轉換失敗: %v", err)
+	}
 	req := &federer.ApiCollect{
 		Account:        account,
 		Amount:         float64(amountInt),
 		StoreOrderCode: "1234",
 		PayName:        payName,
 		Remark:         "TEST",
-		Series:         2,
+		Series:         int32(seriesInt),
 		StoreUrl:       GetStoreUrl(),
 		SubmitTime:     int32(time.Now().Unix()),
 		UserIp:         "123.240.114.232",
@@ -188,6 +196,7 @@ func (c *CollectService) SendOrderByGRPC(ctx context.Context, function, account,
 	resp, err := grpcSvc.FedererClient.CreateCollectOrder(ctx, req)
 	container := di.GetGlobalContainer()
 	logger := container.GetLogger()
+	fmt.Println(resp, "resp", err)
 	if resp.GetCode() != 0 || err != nil {
 		msg := codeToErrMsg(resp.GetCode())
 		logger.Error(fmt.Sprintf("gRPC 發送訂單失敗: 錯誤碼: %v, 訊息: %v", resp.GetCode(), msg))
@@ -201,9 +210,6 @@ func (c *CollectService) SendOrderByGRPC(ctx context.Context, function, account,
 			"訂單號: %s\n"+
 			"金額: %.2f\n"+
 			"收款人姓名: %s\n"+
-			"收款帳號: %s\n"+
-			"銀行名稱: %s\n"+
-			"分行: %s\n"+
 			"附言: %s\n"+
 			"跳轉連結: %s\n"+
 			"完整連結: %s\n"+
@@ -212,9 +218,6 @@ func (c *CollectService) SendOrderByGRPC(ctx context.Context, function, account,
 		info.GetSystemOrderId(),
 		info.GetAmount(),
 		info.GetCollectName(),
-		info.GetCollectAccount(),
-		info.GetBankName(),
-		info.GetSubBank(),
 		info.GetMark(),
 		info.GetUrl(),
 		info.GetFullUrl(),

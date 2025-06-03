@@ -7,7 +7,13 @@ import (
 )
 
 func Background(ctx context.Context) {
+	RunTelegramBot(ctx)
+}
+
+func RunTelegramBot(ctx context.Context) {
 	container := di.GetGlobalContainer()
 	telegramBots := container.GetServices(di.TelegramBots)
-	telegramBots.(map[string]*telegramservice.TelegramBot)["pigeon"].StartPolling()
+	if p, ok := telegramBots.(map[string]*telegramservice.TelegramBot)["pigeon"]; ok {
+		p.StartPolling()
+	}
 }

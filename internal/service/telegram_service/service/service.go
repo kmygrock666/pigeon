@@ -17,7 +17,7 @@ type Service struct {
 }
 
 func NewService() *Service {
-	return &Service{
+	s := &Service{
 		Collect:      merchant.NewCollectService(),
 		Pay:          merchant.NewPayService(),
 		Balance:      merchant.NewBalanceService(),
@@ -25,6 +25,11 @@ func NewService() *Service {
 		MerchantList: merchant.NewListService(),
 		SMS:          bee.NewSMSService(),
 	}
+
+	// 初始化取商戶列表
+	s.MerchantList.GetMerchantRecordList()
+
+	return s
 }
 
 func (s *Service) IsValidAmount(amount string) bool {
@@ -65,4 +70,23 @@ func (s *Service) IsValidHallID(hallID string) bool {
 		return false
 	}
 	return true
+}
+
+func (s *Service) SeriesToInt(series string) string {
+	switch series {
+	case "銀行卡":
+		return "1"
+	case "支付寶":
+		return "2"
+	case "微信":
+		return "3"
+	case "數字人民幣":
+		return "4"
+	case "虛擬貨幣":
+		return "5"
+	case "雲閃付":
+		return "6"
+	}
+
+	return ""
 }

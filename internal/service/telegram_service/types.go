@@ -19,6 +19,7 @@ const (
 	StepInputHallID
 	StepInputUUID
 	StepInputMark
+	StepSelectSeries
 )
 
 type UserState struct {
@@ -36,8 +37,6 @@ type Reply struct {
 
 type HandlerInterface interface {
 	GetUserState(chatID int64) *UserState
-	GenMainMenu() tgbotapi.ReplyKeyboardMarkup
-	// GenMerchantKeyboard() tgbotapi.ReplyKeyboardMarkup
 	GetService() *service.Service
 }
 

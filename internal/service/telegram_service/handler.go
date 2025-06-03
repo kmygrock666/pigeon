@@ -62,7 +62,7 @@ func (h *Handler) HandleMessage(msg *tgbotapi.Message) Reply {
 
 	// 只有輸入 help 時才顯示主選單
 	if text == "help" {
-		return h.GenMainMenuReply()
+		return GenMainMenuReply()
 	}
 
 	// 只在 StepSelectFunction 時分派 command
@@ -79,28 +79,4 @@ func (h *Handler) HandleMessage(msg *tgbotapi.Message) Reply {
 	}
 
 	return Reply{Text: "請輸入 help 以顯示功能選單。"}
-}
-
-func (h *Handler) GenMainMenu() tgbotapi.ReplyKeyboardMarkup {
-	return tgbotapi.NewReplyKeyboard(
-		tgbotapi.NewKeyboardButtonRow(
-			tgbotapi.NewKeyboardButton("指定商戶發送代收單"),
-			tgbotapi.NewKeyboardButton("指定商戶發送代付單"),
-		),
-		tgbotapi.NewKeyboardButtonRow(
-			tgbotapi.NewKeyboardButton("指定商戶查詢餘額"),
-			tgbotapi.NewKeyboardButton("指定商戶查詢訂單"),
-			tgbotapi.NewKeyboardButton("綁定商戶列表"),
-		),
-		tgbotapi.NewKeyboardButtonRow(
-			tgbotapi.NewKeyboardButton("簡訊發送"),
-		),
-		tgbotapi.NewKeyboardButtonRow(
-			tgbotapi.NewKeyboardButton("取消"),
-		),
-	)
-}
-
-func (h *Handler) GenMainMenuReply() Reply {
-	return Reply{Text: "請選擇功能：", Keyboard: h.GenMainMenu()}
 }

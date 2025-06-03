@@ -44,17 +44,26 @@ type PayResponse struct {
 	} `json:"result"`
 }
 
-func (p *PayService) SendPay(function, account, salt, amount, shaType string) string {
+func (p *PayService) SendPay(function, account, salt, amount, shaType, series string) string {
+	amountFloat, err := strconv.ParseFloat(amount, 64)
+	if err != nil {
+		return fmt.Sprintf("金額轉換失敗: %v", err)
+	}
+	seriesInt, err := strconv.Atoi(series)
+	if err != nil {
+		return fmt.Sprintf("系列轉換失敗: %v", err)
+	}
+
 	// 構建請求參數
 	req := PayRequest{
 		Account:        account,
-		Amount:         2000.0, // 這裡可以從 amount 參數轉換
+		Amount:         amountFloat,
 		ColAccount:     "colAccount",
 		ColBankBranch:  "ApiTestPay",
 		ColBankId:      0,
 		ColName:        "colName",
 		StoreOrderCode: "111111",
-		Series:         1,
+		Series:         seriesInt,
 		StoreUrl:       GetStoreUrl(),
 		SubmitTime:     time.Now().Unix(),
 		UserIp:         "1.2.3.4",
@@ -115,14 +124,18 @@ func (p *PayService) SendPay(function, account, salt, amount, shaType string) st
 	return fmt.Sprintf("發送代付單失敗: %s", response.Message)
 }
 
-func (p *PayService) SendPayByGRPC(ctx context.Context, function, account, salt, amount, shaType string) string {
+func (p *PayService) SendPayByGRPC(ctx context.Context, function, account, salt, amount, shaType, series string) string {
 	amountFloat, err := strconv.ParseFloat(amount, 64)
 	if err != nil {
 		return fmt.Sprintf("金額轉換失敗: %v", err)
 	}
 
 	// 組裝 gRPC 請求
-	//1:銀行卡 2:支付寶 3:微信 4:數字人民幣 5:虛擬貨幣 6:雲閃付
+	seriesInt, err := strconv.Atoi(series)
+	if err != nil {
+		return fmt.Sprintf("系列轉換失敗: %v", err)
+	}
+
 	req := &federer.ApiPay{
 		Account:        account,
 		Amount:         amountFloat,
@@ -131,7 +144,7 @@ func (p *PayService) SendPayByGRPC(ctx context.Context, function, account, salt,
 		ColBankId:      0,
 		ColName:        "colName",
 		StoreOrderCode: "111111",
-		Series:         1,
+		Series:         int32(seriesInt),
 		StoreUrl:       GetStoreUrl(),
 		SubmitTime:     int32(time.Now().Unix()),
 		UserIp:         "1.2.3.4",
