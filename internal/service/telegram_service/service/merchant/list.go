@@ -85,7 +85,7 @@ func (l *ListService) GetMerchantRecordListFromDBByStation(station model.Station
 // GetMerchantRecordListFromDB 直接從資料庫撈 merchantrecord 資料
 func (l *ListService) GetMerchantRecordListFromDB() (string, error) {
 	container := di.GetGlobalContainer()
-	db := container.GetDB("write").DB
+	db := container.GetDB("read").DB
 	recordService := service.NewMerchantRecordService(db)
 	records, err := recordService.List(context.Background())
 	if err != nil {
