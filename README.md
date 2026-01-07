@@ -1,39 +1,58 @@
-# Wolf微服務框架
+# Pigeon 支付管理系統
 
-Wolf是一個基於Golang的微服務框架,專注於高併發、高可用、易擴展的服務開發。本框架整合了常用的微服務組件,並提供了完整的監控告警、性能優化、安全措施等解決方案。
+Pigeon 是一個基於 Golang 開發的支付管理系統，主要通過 Telegram Bot 提供商家支付服務。系統整合了商家收款、支付、餘額查詢、訂單管理等核心功能，支持多種支付方式（銀行卡、支付寶、微信、數字人民幣、虛擬貨幣、雲閃付），並提供完整的 RESTful API 和 gRPC 服務接口。
+
+## 專案簡介
+
+Pigeon 是一個企業級的支付管理平台，旨在為商家提供便捷的支付服務管理工具。系統通過 Telegram Bot 提供友好的交互界面，同時也提供標準的 API 接口供第三方系統集成。系統支持多站點部署（86開發、印度開發、86測試、86正式、印度正式等），並整合了外部支付服務（Federer、Usain）以實現完整的支付流程。
 
 ## 功能特點
 
-- 🚀 高併發支持: 基於Golang的goroutine和channel機制
-- 🔒 安全性: 內建認證授權、數據加密等安全措施
-- 📊 監控告警: 整合Prometheus + Grafana監控方案
-- 🔄 可擴展性: 模塊化設計,易於擴展
-- 🛡️ 高可用: 支持服務發現、負載均衡、熔斷降級
-- 📝 完整文檔: 詳細的開發文檔和最佳實踐指南
-- 🔌 雙協議支持: 同時支持 RESTful API 和 gRPC 服務
-- 📚 API文檔: 自動生成 Swagger 和 gRPC 文檔
+### 核心業務功能
+- 💰 **商家收款管理**: 支持創建收款訂單，生成收款連結和收款碼
+- 💳 **支付處理**: 支持多種支付方式的支付訂單處理
+- 📊 **餘額查詢**: 實時查詢商家帳戶餘額
+- 📦 **訂單管理**: 完整的訂單查詢、追蹤和管理功能
+- 🏪 **商家管理**: 商家信息管理、列表查詢、操作員管理
+- 📱 **Telegram Bot**: 通過 Telegram Bot 提供便捷的交互式服務
+
+### 技術特性
+- 🚀 **高併發支持**: 基於 Golang 的 goroutine 和 channel 機制
+- 🔒 **安全性**: 內建認證授權、數據加密、簽名驗證等安全措施
+- 📊 **監控告警**: 整合 Prometheus + Grafana 監控方案
+- 🔄 **可擴展性**: 模塊化設計，易於擴展新功能
+- 🛡️ **高可用**: 支持服務發現、負載均衡、熔斷降級
+- 📝 **完整文檔**: 詳細的開發文檔和最佳實踐指南
+- 🔌 **雙協議支持**: 同時支持 RESTful API 和 gRPC 服務
+- 📚 **API文檔**: 自動生成 Swagger 和 gRPC 文檔
+- 🔍 **全鏈路追蹤**: 支持 GCP TraceId 全鏈路日誌追蹤
 
 ## 技術棧
 
-- 核心語言: Golang 1.21+
-- 數據庫:
+- **核心語言**: Golang 1.21+
+- **數據庫**:
   - MySQL 8.0+
   - GORM v1.25.0+
-- 緩存:
+- **緩存**:
   - Redis 7.0+
   - go-redis/v9 v9.0.0+
-- 容器化: Docker + Kubernetes
-- 監控: Prometheus + Grafana
-- 日誌:
+- **Bot 服務**:
+  - Telegram Bot API (go-telegram-bot-api)
+- **容器化**: Docker + Kubernetes
+- **監控**: Prometheus + Grafana
+- **日誌**:
   - Zap (uber-go/zap v1.27.0+)
   - GCP Logging 兼容
   - Loki + Grafana
-- API:
+- **API**:
   - RESTful (Gin v1.9.0+)
   - gRPC (google.golang.org/grpc v1.60.0+)
   - Protocol Buffers (google.golang.org/protobuf v1.31.0+)
   - gRPC-Gateway (github.com/grpc-ecosystem/grpc-gateway v2.19.0+)
-  - Swagger文檔
+  - Swagger 文檔
+- **外部服務整合**:
+  - Federer 支付服務 (gRPC)
+  - Usain 服務 (gRPC)
 
 ## 快速開始
 
@@ -197,7 +216,7 @@ pigeon/
 
 ### 日誌使用
 
-Wolf框架使用 Zap 作為日誌庫,並支持 GCP Logging 標準:
+Pigeon 系統使用 Zap 作為日誌庫，並支持 GCP Logging 標準:
 
 ```go
 // 創建日誌實例
@@ -251,6 +270,29 @@ func RegisterRoutes(r *gin.RouterGroup) {
     RegisterAuthRoutes(auth)
 }
 ```
+
+## 主要功能模塊
+
+### Telegram Bot 服務
+系統通過 Telegram Bot 提供以下功能：
+- 商家收款訂單創建
+- 支付訂單處理
+- 餘額查詢
+- 訂單狀態查詢
+- 商家列表管理
+- SMS 驗證碼服務
+
+### API 服務
+提供標準的 RESTful API 和 gRPC 接口：
+- 用戶管理 API
+- 商家管理 API
+- 訂單管理 API
+- 支付處理 API
+
+### 商家管理
+- 支持多站點部署（86開發、印度開發、86測試、86正式、印度正式、86demo、印度demo）
+- 商家信息管理（UUID、商戶號、系統商ID、MD5、IP配置等）
+- 支持多種支付方式（銀行卡、支付寶、微信、數字人民幣、虛擬貨幣、雲閃付）
 
 ## 文檔
 
